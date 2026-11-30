@@ -134,9 +134,9 @@
     },
     {
       "path": "展場/index.html",
-      "bytes": 88168,
-      "sha256": "a7a9c0175a855b2804013c939f98b1a1c0eba585f7c1f9677a97aaa00a4e4850",
-      "source_sha256": "71311fb1bcc776e5c280dd3badae12950e45805ec76b79872ae5cab7975ee82d"
+      "bytes": 89388,
+      "sha256": "e538d58e19a597a34450de4fa3f778d0b238e5534c195d2a2e36ceebcc8a7e21",
+      "source_sha256": "620450ef229f0725b04109e1c072e6965127b120cb6a11b525bfbcc53b270210"
     },
     {
       "path": "大釋迦/大釋迦_web.glb",
@@ -173,7 +173,19 @@
       "bytes": 37145520,
       "sha256": "81985b4c9a75b6f3b9e8d7c1c39d4957dcb30fbec498ebfa6357b3def0611936",
       "source_sha256": "71311fb1bcc776e5c280dd3badae12950e45805ec76b79872ae5cab7975ee82d"
+    },
+    {
+      "path": "時鐘屋/時鐘屋_web.glb",
+      "bytes": 76632904,
+      "sha256": "2cfe460aea5cae438d7f5d42e7b8e0da6193c2b2c06f8cc35266bb34a358ab23",
+      "source_sha256": "b24e57c351eccddfbcf904c1f7b039e63f387e63b7141b8a5b5cbf04032fe5c5"
+    },
+    {
+      "path": "時鐘屋/時鐘屋.html",
+      "bytes": 7060,
+      "sha256": "e878145b076c0297f2bc11a273765f290ccdd15827102e4f6c124adf1890c11d",
+      "source_sha256": "b24e57c351eccddfbcf904c1f7b039e63f387e63b7141b8a5b5cbf04032fe5c5"
     }
   ],
-  "total_bytes": 331759310
+  "total_bytes": 408400494
 }

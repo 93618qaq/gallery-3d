@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>宋立｜時鐘屋</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#e9e6e1;font:16px/1.4 -apple-system,"PingFang TC",sans-serif;color:#2b2722}
+  canvas{display:block;touch-action:none}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 8px calc(12px + env(safe-area-inset-bottom))}
+  button{min-height:44px;min-width:72px;padding:8px 14px;border:1px solid #b9b2a8;border-radius:22px;background:#fffdf9;color:inherit;font:inherit;cursor:pointer}
+  button[aria-pressed="true"]{background:#4a3527;border-color:#4a3527;color:#fff}
+  button:active{transform:scale(.96)}
+  nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #b9b2a8;border-radius:22px;background:#fffdf9;color:inherit;text-decoration:none}
+  #status{position:fixed;top:10px;left:10px;right:10px;margin:auto;width:fit-content;max-width:calc(100% - 20px);padding:6px 12px;border-radius:16px;background:rgba(255,253,249,.92);font-size:14px;text-align:center}
+</style>
+<script type="importmap">{"imports":{"three":"../展場/lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="status" role="status">模型載入中…</div>
+<nav aria-label="試看控制">
+  <button data-view="front" aria-pressed="true">正面</button>
+  <button data-view="drawer" aria-pressed="false">看抽屜</button>
+  <button data-view="back" aria-pressed="false">背面</button>
+  <button id="bright" aria-pressed="false">打亮</button>
+  <button id="plain" aria-pressed="false">無貼圖</button>
+  <button id="spin" aria-pressed="false">自動旋轉</button>
+  <a href="../展場/index.html?intro=0">← 返回展場</a>
+</nav>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from '../展場/lib/addons/OrbitControls.js';
+import {GLTFLoader} from '../作品2_藍鳥/viewer/GLTFLoader.js';
+
+const renderer = new T.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+document.body.append(renderer.domElement);
+
+const scene = new T.Scene();
+scene.background = new T.Color(0xe9e6e1);
+scene.add(new T.HemisphereLight(0xffffff, 0x999999, 1.15));
+const key = new T.DirectionalLight(0xffffff, 1.7);
+key.position.set(-.5, .8, -.7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, {left: -.3, right: .3, top: .4, bottom: -.2, near: .1, far: 2});
+key.shadow.bias = -.0002;
+key.shadow.normalBias = .002;
+scene.add(key);
+const fill = new T.DirectionalLight(0xffffff, 1.1);
+fill.position.set(.6, .35, .4);
+scene.add(fill);
+
+// The table the piece stands on. The underside is never offered to the visitor.
+const table = new T.Mesh(new T.CircleGeometry(.42, 96),
+  new T.MeshStandardMaterial({color: 0xf1eee9, roughness: .95}));
+table.rotation.x = -Math.PI / 2;
+table.position.y = -.0004;
+table.receiveShadow = true;
+scene.add(table);
+
+const camera = new T.PerspectiveCamera(35, innerWidth / innerHeight, .005, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.dampingFactor = .09;
+
+const fit = () => Math.max(1, .78 / camera.aspect);
+const views = {
+  front:  {target: [0, .150, 0], theta: Math.PI,        phi: 1.36, distance: .66},
+  back:   {target: [0, .150, 0], theta: 0,              phi: 1.36, distance: .66},
+  drawer: {target: [.040, .036, -.078], theta: Math.PI - .35, phi: 1.12, distance: .24},
+};
+let current = 'front';
+function show(name) {
+  const v = views[name];
+  current = name;
+  const near = name === 'drawer';
+  // Release the old limits before moving, then clamp to the new ones.
+  controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
+  controls.minDistance = 0; controls.maxDistance = Infinity;
+  const k = near ? Math.max(1, .6 / camera.aspect) : fit();
+  controls.target.set(...v.target);
+  camera.position.setFromSphericalCoords(v.distance * k, v.phi, v.theta).add(controls.target);
+  controls.minPolarAngle = near ? .45 : .2;
+  controls.maxPolarAngle = Math.PI / 2;          // level at the lowest: never from underneath
+  controls.minDistance = near ? .14 : .36;       // never inside the piece
+  controls.maxDistance = near ? .36 * k : 1.2 * k;
+  if (near) {                                    // stay in front of the cabinet
+    controls.minAzimuthAngle = Math.PI - 1.15;
+    controls.maxAzimuthAngle = -Math.PI + 1.15;
+    controls.autoRotate = false;
+    press('spin', false);
+  }
+  controls.update();
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+}
+const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', String(on));
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
+
+let bright = false, plain = false;
+const originals = new Map();
+const clay = new T.MeshStandardMaterial({color: 0xb9b6b0, roughness: .9, side: T.DoubleSide});
+document.getElementById('bright').onclick = () => {
+  bright = !bright;
+  renderer.toneMappingExposure = bright ? 1.55 : 1;
+  press('bright', bright);
+};
+document.getElementById('plain').onclick = () => {
+  plain = !plain;
+  for (const [mesh, material] of originals) mesh.material = plain ? clay : material;
+  press('plain', plain);
+};
+document.getElementById('spin').onclick = () => {
+  if (current === 'drawer') show('front');
+  controls.autoRotate = !controls.autoRotate;
+  controls.autoRotateSpeed = 1.6;
+  press('spin', controls.autoRotate);
+};
+
+const status = document.getElementById('status');
+window.__trial = {ready: false, camera, controls, show};
+new GLTFLoader().load('./時鐘屋_web.glb?v=b24e57c351eccddf', gltf => {
+  const model = gltf.scene;
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    originals.set(o, o.material);
+    for (const map of [o.material.map, o.material.normalMap, o.material.roughnessMap])
+      if (map) map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  });
+  scene.add(model);
+  window.__trial.ready = true;
+  status.textContent = '宋立｜時鐘屋　拖曳旋轉、滾輪或雙指縮放';
+}, e => {
+  if (e.total) status.textContent = '模型載入中… ' + Math.floor(e.loaded / e.total * 100) + '%';
+}, () => { status.textContent = '模型載入失敗，請回對話告知。'; });
+
+show('front');
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  show(current);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

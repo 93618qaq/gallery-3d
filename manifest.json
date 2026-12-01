@@ -134,9 +134,9 @@
     },
     {
       "path": "展場/index.html",
-      "bytes": 89388,
-      "sha256": "e538d58e19a597a34450de4fa3f778d0b238e5534c195d2a2e36ceebcc8a7e21",
-      "source_sha256": "620450ef229f0725b04109e1c072e6965127b120cb6a11b525bfbcc53b270210"
+      "bytes": 90559,
+      "sha256": "d5f16ac58b211ec7df5a8f2bc3a74e14df6dac71c6f16a6b08e83b26da2abd52",
+      "source_sha256": "a7d611a760b31a5e303d03f189e6ea1909f9b884f12d575930f8e8242132dc4d"
     },
     {
       "path": "大釋迦/大釋迦_web.glb",
@@ -185,7 +185,19 @@
       "bytes": 7060,
       "sha256": "e878145b076c0297f2bc11a273765f290ccdd15827102e4f6c124adf1890c11d",
       "source_sha256": "b24e57c351eccddfbcf904c1f7b039e63f387e63b7141b8a5b5cbf04032fe5c5"
+    },
+    {
+      "path": "兔子/兔子_web.glb",
+      "bytes": 50569648,
+      "sha256": "90f836a156145cfc0b4a2798da9f38d3b3f744d4fff45c4a1a2aa9424dbe7798",
+      "source_sha256": "564e26aad3caed3738cda5f2b95aee59d878545ea24f9f5517683b4450eafee6"
+    },
+    {
+      "path": "兔子/兔子.html",
+      "bytes": 5748,
+      "sha256": "437dbb10a90e1b0d247047070b0556a32a37bdb1ddfaf087cff583ce731d24db",
+      "source_sha256": "1ea3d4f80e8cf4fb4f7bc6116406f6bd904eb41efc0edb055354fe68eb580cff"
     }
   ],
-  "total_bytes": 408400494
+  "total_bytes": 458977061
 }

@@ -21,12 +21,12 @@ function stop(){c.autoRotate=false;spin.textContent='自動旋轉：關';spin.se
 function view(back=false){stop();const damping=c.enableDamping;c.enableDamping=false;c.update();c.enableDamping=damping;c.target.set(0,0,0);cam.position.set(0,.015,back?-home:home);c.update()}
 function zoom(f){stop();const offset=cam.position.clone().sub(c.target);offset.setLength(THREE.MathUtils.clamp(offset.length()*f,c.minDistance,c.maxDistance));cam.position.copy(c.target).add(offset);c.update()}
 function fail(){loaded=false;window.ready=false;buttons.forEach(b=>b.disabled=true);status.hidden=false;status.textContent='作品載入失敗，請重新整理，或按右上角返回展場。'}
-const mgr=new THREE.LoadingManager();mgr.onError=fail;mgr.onLoad=()=>{if(!lidPivot||status.textContent.includes('失敗'))return;loaded=true;window.ready=true;status.hidden=true;buttons.forEach(b=>b.disabled=false);view()};
+const mgr=new THREE.LoadingManager();mgr.onError=fail;mgr.onLoad=()=>{if(!lidPivot||status.textContent.includes('失敗'))return;view();openGroup.visible=true;r.render(s,cam);openGroup.visible=false;r.render(s,cam);loaded=true;window.ready=true;status.hidden=true;buttons.forEach(b=>b.disabled=false)};/* 先畫一次打開零件，第一次按才不會卡一下 */
 const loader=new GLTFLoader(mgr).setMeshoptDecoder(MeshoptDecoder);
 const lidButton=document.querySelector('#lid'),aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
 let original,openGroup,lidPivot,hinge,amount=0,goal=0,from=0,startAt=0;
-const fadeCanvas=document.createElement('canvas');fadeCanvas.id='fade';fadeCanvas.setAttribute('aria-hidden','true');r.domElement.after(fadeCanvas);let fadeAt=0;const FADE=320;
-function snapshot(){if(reduced)return;r.render(s,cam);fadeCanvas.width=r.domElement.width;fadeCanvas.height=r.domElement.height;fadeCanvas.getContext('2d').drawImage(r.domElement,0,0);fadeCanvas.style.opacity='1';fadeAt=performance.now();c.enabled=false}
+const fadeCanvas=document.createElement('canvas');fadeCanvas.id='fade';fadeCanvas.setAttribute('aria-hidden','true');r.domElement.after(fadeCanvas);let fadeAt=0;const FADE=0;
+function snapshot(){return;r.render(s,cam);fadeCanvas.width=r.domElement.width;fadeCanvas.height=r.domElement.height;fadeCanvas.getContext('2d').drawImage(r.domElement,0,0);fadeCanvas.style.opacity='1';fadeAt=performance.now();c.enabled=false}
 function stepFade(now){if(!fadeAt)return false;const k=Math.min(1,(now-fadeAt)/FADE);fadeCanvas.style.opacity=String(1-k*k*(3-2*k));if(k===1){fadeAt=0;fadeCanvas.width=fadeCanvas.height=0;c.enabled=true;return false}return true}
 function setLid(a){amount=a;if(!original)return;original.visible=a===0;openGroup.visible=a!==0;
  lidPivot.quaternion.setFromAxisAngle(hinge.axis,-hinge.angle*a)}
@@ -37,14 +37,15 @@ loader.load('第3次_高精細/bluebird_closed_v2.glb',gltf=>{
  obj=gltf.scene;obj.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(obj),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
  const holder=new THREE.Group();holder.add(obj);obj.position.sub(center);holder.scale.set(.155/size.x,.293/size.y,.093/size.z);
  original=obj.getObjectByName('front');
- loader.load('第3次_高精細/bluebird_lid_parts_v24.glb',parts=>{
+ loader.load('第3次_高精細/bluebird_lid_parts_v32.glb',parts=>{
   const h=parts.parser.json.extras.hinge,pivot=new THREE.Vector3().fromArray(h.pivot);
   hinge={axis:new THREE.Vector3().fromArray(h.axis).normalize(),angle:THREE.MathUtils.degToRad(h.angle_deg)};
   const get=n=>parts.scene.getObjectByName(n);openGroup=new THREE.Group();lidPivot=new THREE.Group();lidPivot.position.copy(pivot);
   const baseFront=get('base_front'),lidFront=get('lid_front'),baseInner=get('base_inner'),lidInner=get('lid_inner');
-  if(!original||!baseFront||!lidFront||!baseInner||!lidInner){fail();return}
-  baseFront.material=lidFront.material=original.material;
-  for(const m of [lidFront,lidInner]){m.position.copy(pivot).negate();lidPivot.add(m)}
+  if(!original||!baseFront||!baseInner||!lidInner){fail();return}
+  const lidShell=get('lid_front');if(lidShell){lidShell.material=original.material;lidShell.position.copy(pivot).negate();lidPivot.add(lidShell)}
+  baseFront.material=original.material;
+  for(const m of [lidInner]){m.position.copy(pivot).negate();lidPivot.add(m)}
   openGroup.add(baseFront,baseInner,lidPivot);obj.add(openGroup);
   obj.traverse(m=>{if(m.isMesh){for(const mat of [m.material].flat()){if(mat.map)mat.map.anisotropy=aniso}}});
   setLid(goal);s.add(holder);window.__sculpture.object=holder;window.__sculpture.lid=()=>({fading:!!fadeAt,amount,goal,originalVisible:original.visible,openVisible:openGroup.visible});

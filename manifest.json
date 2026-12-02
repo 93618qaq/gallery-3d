@@ -55,9 +55,9 @@
     },
     {
       "path": "作品2_藍鳥/雕件2.html",
-      "bytes": 10409,
-      "source_sha256": "bb1238cb7390d05a315b516c0a48c182fd35db4329cbcb6e93eaba6a270a3e1e",
-      "sha256": "bb1238cb7390d05a315b516c0a48c182fd35db4329cbcb6e93eaba6a270a3e1e"
+      "bytes": 10646,
+      "source_sha256": "a7127156b991cc4b7c3062ff59562e0ea0f5e21b067c784d604a70085d66670c",
+      "sha256": "a7127156b991cc4b7c3062ff59562e0ea0f5e21b067c784d604a70085d66670c"
     },
     {
       "path": "作品2_藍鳥/viewer/GLTFLoader.js",
@@ -203,7 +203,13 @@
       "bytes": 8988332,
       "source_sha256": "c8d0755d858bf668047d18dd0e29b67f36543e035339fb358e48204adebe03ee",
       "sha256": "c8d0755d858bf668047d18dd0e29b67f36543e035339fb358e48204adebe03ee"
+    },
+    {
+      "path": "作品2_藍鳥/第3次_高精細/bluebird_lid_parts_v32.glb",
+      "bytes": 8639216,
+      "source_sha256": "0d3888fc5798603ce6e98f151bd07825a5f161d6741c534faab931970e20d491",
+      "sha256": "0d3888fc5798603ce6e98f151bd07825a5f161d6741c534faab931970e20d491"
     }
   ],
-  "total_bytes": 467968372
+  "total_bytes": 476607825
 }

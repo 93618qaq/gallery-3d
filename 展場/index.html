@@ -41,8 +41,8 @@
   #tourNote{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));padding:8px 12px;background:#141414dc;color:#f3f0ea;border-radius:8px;font-size:12px;z-index:12;pointer-events:none}
   .touch.inspect #joy{display:none}
   #bar button,#realNav button{min-height:44px}
-  #realNav{position:fixed;top:14px;left:14px;display:flex;gap:8px;z-index:25}
-  #realNav button{font:inherit;font-size:14px;padding:10px 18px;border-radius:22px;border:1px solid #ffffff40;background:#141414dc;color:#f3f0ea;cursor:pointer}
+  #realNav{position:fixed;top:14px;left:14px;right:14px;display:flex;gap:8px;overflow-x:auto;padding:3px 3px 6px;z-index:25}
+  #realNav button{flex:none;white-space:nowrap;font:inherit;font-size:14px;padding:10px 18px;border-radius:22px;border:1px solid #ffffff40;background:#141414dc;color:#f3f0ea;cursor:pointer}
   #realNav button:disabled{cursor:wait;color:#d7d2c8}
   #realNav button:focus-visible{outline:3px solid #c9a85f;outline-offset:3px}
   body.inspect #realNav{display:none}
@@ -58,7 +58,7 @@
 <div id="load" role="status" aria-live="polite">載入展場中…（第一次要幾秒）</div>
 <div id="intro" aria-hidden="true"><div id="title"></div><div id="sub"></div></div>
 <div id="bar"><button id="back">← 回到展場</button><button id="spin">自動旋轉：關</button></div>
-<nav id="realNav" aria-label="真實雕件"><button data-real="3" disabled>雕像1・載入中</button><button data-real="4" disabled>雕像2・載入中</button><button data-real="5" disabled hidden>小貨車・載入中</button><button data-real="6" disabled>劍龍・載入中</button><button data-real="7" disabled>小釋迦・載入中</button><button data-real="8" disabled>三角龍・載入中</button><button data-real="9" disabled>大釋迦・載入中</button><button data-real="10" disabled>時鐘屋・載入中</button><button data-real="14" disabled>兔子・載入中</button></nav>
+<nav id="realNav" aria-label="真實雕件"><button data-real="3" disabled>消逝者 — 最後的時間・載入中</button><button data-real="4" disabled>消逝者 — 被守護的光・載入中</button><button data-real="5" disabled hidden>方舟計畫 - 遷徙的山頭・載入中</button><button data-real="6" disabled>交響樂曲・載入中</button><button data-real="7" disabled>島民・載入中</button><button data-real="8" disabled>回眸一笑・載入中</button><button data-real="9" disabled>傳說在米洛斯島・載入中</button><button data-real="10" disabled>時光信使・載入中</button><button data-real="14" disabled>沒有靠岸的思念・載入中</button></nav>
 <div id="crouch"><button id="crouchUp" type="button" aria-pressed="false" title="按住慢慢站起（快速鍵：空白鍵）">按住站起 ▲（空白鍵）</button><button id="crouchDn" type="button" aria-pressed="false" title="按住慢慢蹲下（快速鍵：C）">按住蹲下 ▼（C 鍵）</button></div>
 <div id="name" role="status" aria-live="polite"></div>
 <div id="tourNote">本機試作・畫作與展台雕件為示意</div>
@@ -533,22 +533,22 @@ const hintText = TOUCH ? '左下搖桿走路・空白處拖曳看四周・點作
 hintEl.textContent = '真作品載入中…（展場可以先逛）';
 let loaded = false;
 const assetErrors = [];
-mgr.onError = url => { assetErrors.push(url); for (const b of realButtons) { const work = REAL.find(w => w.no === +b.dataset.real); if (new URL(url, location.href).pathname.startsWith(new URL(work.dir, location.href).pathname)) { b.failed = true; b.textContent = (work.no === 14 ? '兔子・載入失敗' : work.no === 10 ? '時鐘屋・載入失敗' : work.no === 9 ? '大釋迦・載入失敗' : work.no === 8 ? '三角龍・載入失敗' : work.no === 7 ? '小釋迦・載入失敗' : work.no === 5 ? '小貨車・載入失敗' : `雕像${work.no === 6 ? 3 : work.no === 3 ? 1 : 2}・載入失敗`); } } hintEl.textContent = '部分真作品載入失敗，請重新整理；示意展場仍可操作'; hintEl.style.opacity = 1; };
+mgr.onError = url => { assetErrors.push(url); for (const b of realButtons) { const work = REAL.find(w => w.no === +b.dataset.real); if (new URL(url, location.href).pathname.startsWith(new URL(work.dir, location.href).pathname)) { b.failed = true; b.textContent = `${work.title}・載入失敗`; } } hintEl.textContent = '部分真作品載入失敗，請重新整理；示意展場仍可操作'; hintEl.style.opacity = 1; };
 mgr.onProgress = (url, done, total) => { if (!assetErrors.length) hintEl.textContent = `真作品載入中 ${done}／${total}（展場可以先逛）`; };
 mgr.onLoad = () => { loaded = true; window.__ready = assetErrors.length === 0; window.__assetsSettled = true; if (onAssetsSettled) onAssetsSettled(); if (!assetErrors.length) hintEl.textContent = hintText; console.log('[展場] 真作品資源結束', {ready: window.__ready, errors: assetErrors.length, ms: Math.round(performance.now())}); };
 const TRUCK_FLAT = Q.get('truck') === 'flat';   // ?truck=flat：試看「底部平切」版小貨車（切掉最低 12 公釐，高 .268）；沒加參數＝原模型
 const TRUCK_AO = Q.get('truck') === 'ao';       // ?truck=ao：試看「車底漸暗」版（不動模型、不下陷，最低 AO_H 公尺內由暗漸變回原色，像貼地陰影）；?ao=數字 可調最暗亮度（預設 .3）、?aoh=公尺 可調高度（預設 .016）
 const AO_MIN = Q.get('ao') !== null ? +Q.get('ao') : .3, AO_H = Q.get('aoh') !== null ? +Q.get('aoh') : .016;
 const REAL = [
-  {no: 14, name: '宋立｜兔子', dir: '../兔子/', model: '兔子_web.glb?v=564e26aad3caed37', dims: [0.16017675817, 0.27, 0.23161786871], tilt: 45, s: 0, stand: [-3.7, 1.0, 1.6]},
-  {no: 10, name: '宋立｜時鐘屋', dir: '../時鐘屋/', model: '時鐘屋_web.glb?v=b24e57c351eccddf', dims: [0.24294043020599387, 0.3019999861717224, 0.22969529047015347], tilt: 135, s: 0, stand: [4.2, 1.0, -1.65]},
-  {no: 9, name: '宋立｜大釋迦', dir: '../大釋迦/', model: '大釋迦_web.glb?v=71311fb1bcc776e5', dims: [0.16153838364723863, 0.3552491358912574, 0.1686817164625885], tilt: 0, s: 0, stand: [-2.85, 1.05, -1.7]},
-  {no: 8, name: '宋立｜三角龍', dir: '../三角龍/', model: '三角龍_web.glb', dims: [.1538538934598651, .265, .18608058394894595], tilt: 180, s: 0, stand: [2.75, 1.0, -1.7]},
-  {no: 7, name: '宋立｜小釋迦', dir: '../小釋迦/', model: '小釋迦.glb', dims: [.10417350769042969, .19, .10515007972717285], tilt: 0, s: 0, stand: [1.7, 1.15, -2.15]},
-  {no: 5, name: '小貨車（試轉版・細桿待修）', dir: '../作品3_小貨車/', model: TRUCK_FLAT ? 'truck_flatcut.glb' : Q.get('truck') === 'belly' ? 'truck_belly_clean.glb' : Q.get('truck') === 'old' ? 'truck_clean_v2.glb' : '重建_20261117_遮罩版/truck_masked_web.glb', dims: [.375, TRUCK_FLAT ? .268 : .28, .235], tilt: 0, s: 0, stand: [-1.7,.95,-2.15]},   // y 回 .95＝貼在展台頂（番薯 11/16 試過沉 2 公分，12:42 說不要下沈，已取消）
-  {no: 6, name: '雕像3（試轉版・名稱待定）', dir: '../作品4_新雕件/', model: Q.get('dragon') === 'old' ? 'sculpture3.glb' : Q.get('dragon') === 'tilt' ? '重建_20261117_遮罩版/sculpture3_masked_web.glb' : 'sculpture3_detail_20261117.glb?v=rod-metal-20261117', dims: Q.get('dragon') === 'old' ? [.2327034, .2252663, .2094816] : Q.get('dragon') === 'tilt' ? [.2325209, .2285006, .2094487] : [0.24627715549765664, 0.21999999999999997, 0.2146679790523183], tilt: 0, s: 0, stand: [0, .9, -2.15]},   // 2026-11-17：換入番薯已接受的細節重製原檔，244841面、4096 PNG；只改模型與實際包圍盒尺寸，展台與燈光沿用。
-  {no: 3, name: '雕件（試作）', dir: '../雕件試做/viewer/', dims: [0.155, 0.285, 0.09], tilt: 9, s: 4.1},
-  {no: 4, name: '作品2', dir: '../作品2_藍鳥/第3次_高精細/', dims: [0.155, 0.293, 0.093], tilt: 0, model: Q.get('model') || 'bluebird_closed_v2.glb', rawMaterial: true, frontTex: Q.get('ftex') || 'front/tex.jpg', extraTextures: {back: 'back/tex.jpg', seam: Q.get('seam') || 'seam_v2.webp'}, normals: {front: 'front/normal.png', back: 'back/normal.png'}, s: 4.9},
+  {no: 14, title: '沒有靠岸的思念', dir: '../兔子/', model: '兔子_web.glb?v=564e26aad3caed37', dims: [0.16017675817, 0.27, 0.23161786871], tilt: 45, s: 0, stand: [-3.7, 1.0, 1.6]},
+  {no: 10, title: '時光信使', dir: '../時鐘屋/', model: '時鐘屋_web.glb?v=b24e57c351eccddf', dims: [0.24294043020599387, 0.3019999861717224, 0.22969529047015347], tilt: 135, s: 0, stand: [4.2, 1.0, -1.65]},
+  {no: 9, title: '傳說在米洛斯島', dir: '../大釋迦/', model: '大釋迦_web.glb?v=71311fb1bcc776e5', dims: [0.16153838364723863, 0.3552491358912574, 0.1686817164625885], tilt: 0, s: 0, stand: [-2.85, 1.05, -1.7]},
+  {no: 8, title: '回眸一笑', dir: '../三角龍/', model: '三角龍_web.glb', dims: [.1538538934598651, .265, .18608058394894595], tilt: 180, s: 0, stand: [2.75, 1.0, -1.7]},
+  {no: 7, title: '島民', dir: '../小釋迦/', model: '小釋迦.glb', dims: [.10417350769042969, .19, .10515007972717285], tilt: 0, s: 0, stand: [1.7, 1.15, -2.15]},
+  {no: 5, title: '方舟計畫 - 遷徙的山頭', dir: '../作品3_小貨車/', model: TRUCK_FLAT ? 'truck_flatcut.glb' : Q.get('truck') === 'belly' ? 'truck_belly_clean.glb' : Q.get('truck') === 'old' ? 'truck_clean_v2.glb' : '重建_20261117_遮罩版/truck_masked_web.glb', dims: [.375, TRUCK_FLAT ? .268 : .28, .235], tilt: 0, s: 0, stand: [-1.7,.95,-2.15]},   // y 回 .95＝貼在展台頂（番薯 11/16 試過沉 2 公分，12:42 說不要下沈，已取消）
+  {no: 6, title: '交響樂曲', dir: '../作品4_新雕件/', model: Q.get('dragon') === 'old' ? 'sculpture3.glb' : Q.get('dragon') === 'tilt' ? '重建_20261117_遮罩版/sculpture3_masked_web.glb' : 'sculpture3_detail_20261117.glb?v=rod-metal-20261117', dims: Q.get('dragon') === 'old' ? [.2327034, .2252663, .2094816] : Q.get('dragon') === 'tilt' ? [.2325209, .2285006, .2094487] : [0.24627715549765664, 0.21999999999999997, 0.2146679790523183], tilt: 0, s: 0, stand: [0, .9, -2.15]},   // 2026-11-17：換入番薯已接受的細節重製原檔，244841面、4096 PNG；只改模型與實際包圍盒尺寸，展台與燈光沿用。
+  {no: 3, title: '消逝者 — 最後的時間', dir: '../雕件試做/viewer/', dims: [0.155, 0.285, 0.09], tilt: 9, s: 4.1},
+  {no: 4, title: '消逝者 — 被守護的光', dir: '../作品2_藍鳥/第3次_高精細/', dims: [0.155, 0.293, 0.093], tilt: 0, model: Q.get('model') || 'bluebird_closed_v2.glb', rawMaterial: true, frontTex: Q.get('ftex') || 'front/tex.jpg', extraTextures: {back: 'back/tex.jpg', seam: Q.get('seam') || 'seam_v2.webp'}, normals: {front: 'front/normal.png', back: 'back/normal.png'}, s: 4.9},
 ];
 REAL.forEach(work => {
   const isGLB = /\.glb(?:$|\?)/i.test(work.model || ''), partMaterials = {};
@@ -603,7 +603,7 @@ function applyAcceptedDragonShaft(mat){if(mat.name==='Added metal shaft only'){m
     g.position.copy(wallPos); g.rotation.y = f.rotY; scene.add(g);
     const wc = new THREE.Vector3(x, CFG.hangY, z);
     if (work.stand) { wallPos.set(...work.stand); g.position.copy(wallPos); g.rotation.y = 0; wc.set(work.stand[0], work.stand[1]+dh/2, work.stand[2]); }
-    g.userData = {n: work.no, real: true, name: work.name, wallPos, floatPos: wallPos.clone().addScaledVector(nrm, CFG.floatOut), normal: nrm, wallCenter: wc.clone(),
+    g.userData = {n: work.no, real: true, name: `宋立｜${work.title}`, wallPos, floatPos: wallPos.clone().addScaledVector(nrm, CFG.floatOut), normal: nrm, wallCenter: wc.clone(),
       floatCenter: wc.clone().addScaledVector(nrm, CFG.floatOut + dd / 2 + .004), fp: 0, target: 0};
     heroGroups.push(g);
     if (work.no === 5 && TRUCK_AO && SHADOW_ON) {   // 展台頂在車底下加一小塊柔邊暗影（y＝展台頂＋1.5 公釐）：車底毛邊縫隙看到的是暗影，不是白展台
@@ -612,7 +612,7 @@ function applyAcceptedDragonShaft(mat){if(mat.name==='Added metal shaft only'){m
       shadowMesh(P, T, C, I);
     }
     if (!work.stand) addWallShadow(g, f, wc, dw * .62, dh * .62, {pad: .09, a: .34, dy: -.03, fw: dw, fh: dh, real: true}); buildWallShadows();   // 真作品形狀不規則：影子縮成柔和的一團，不畫成方塊
-    const button = realButtons.find(b => +b.dataset.real === work.no); button.work = g; button.textContent = button.failed ? (work.no === 14 ? '兔子・載入失敗' : work.no === 10 ? '時鐘屋・載入失敗' : work.no === 9 ? '大釋迦・載入失敗' : work.no === 8 ? '三角龍・載入失敗' : work.no === 7 ? '小釋迦・載入失敗' : work.no === 5 ? '小貨車・載入失敗' : `雕像${work.no === 6 ? 3 : work.no === 3 ? 1 : 2}・載入失敗`) : (work.no === 14 ? '兔子 ↗' : work.no === 10 ? '時鐘屋 ↗' : work.no === 9 ? '大釋迦 ↗' : work.no === 8 ? '三角龍 ↗' : work.no === 7 ? '小釋迦 ↗' : work.no === 5 ? '近看小貨車' : work.no === 6 ? '劍龍 ↗' : work.no === 3 ? '雕件1 ↗' : '雕件2 ↗');
+    const button = realButtons.find(b => +b.dataset.real === work.no); button.work = g; button.textContent = button.failed ? `${work.title}・載入失敗` : work.no === 5 ? `近看${work.title}` : `${work.title} ↗`;
   };
   if (isGLB) {
     // Keep LoadingManager pending while the matching r160 loader/decoder imports.

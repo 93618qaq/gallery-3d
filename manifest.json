@@ -37,9 +37,9 @@
     },
     {
       "path": "雕件試做/viewer/雕件1.html",
-      "bytes": 7486,
-      "source_sha256": "526b88d6e3b954af5e1da1ab43afecc22e5f3c613b757461c3272f974f844178",
-      "sha256": "526b88d6e3b954af5e1da1ab43afecc22e5f3c613b757461c3272f974f844178"
+      "bytes": 7574,
+      "source_sha256": "25fc8afde6ef391244204ddb5eadda5c93fc1a3c50e362a1201f87af974cf358",
+      "sha256": "25fc8afde6ef391244204ddb5eadda5c93fc1a3c50e362a1201f87af974cf358"
     },
     {
       "path": "雕件試做/viewer/model.obj",
@@ -55,9 +55,9 @@
     },
     {
       "path": "作品2_藍鳥/雕件2.html",
-      "bytes": 10646,
-      "source_sha256": "a7127156b991cc4b7c3062ff59562e0ea0f5e21b067c784d604a70085d66670c",
-      "sha256": "a7127156b991cc4b7c3062ff59562e0ea0f5e21b067c784d604a70085d66670c"
+      "bytes": 10734,
+      "source_sha256": "4d59f1910579a288563f3d34c21b31d0dfea663b2d52033c92fefd585f131283",
+      "sha256": "4d59f1910579a288563f3d34c21b31d0dfea663b2d52033c92fefd585f131283"
     },
     {
       "path": "作品2_藍鳥/viewer/GLTFLoader.js",
@@ -104,9 +104,9 @@
     },
     {
       "path": "作品4_新雕件/劍龍.html",
-      "bytes": 8726,
-      "sha256": "a7947eed2ed844a9c8c37714d20cb47f880d9c7307c74553be31f804b33c5f9a",
-      "source_sha256": "a7947eed2ed844a9c8c37714d20cb47f880d9c7307c74553be31f804b33c5f9a"
+      "bytes": 8750,
+      "sha256": "ae60d3cb34d9569c47fe85cfc03cc2c10c0690dbff40d34831cf5fb25c9222e8",
+      "source_sha256": "ae60d3cb34d9569c47fe85cfc03cc2c10c0690dbff40d34831cf5fb25c9222e8"
     },
     {
       "path": "小釋迦/小釋迦.glb",
@@ -116,9 +116,9 @@
     },
     {
       "path": "小釋迦/小釋迦.html",
-      "bytes": 7843,
-      "sha256": "67a004e5de0f41fbab3405e1ea8415daf6f815cc1e6208a32a05da39e4a43935",
-      "source_sha256": "67a004e5de0f41fbab3405e1ea8415daf6f815cc1e6208a32a05da39e4a43935"
+      "bytes": 7834,
+      "sha256": "97644f6318eef695a091296edc80e2171ee8e1a7f65df154b55958bc0f2918ab",
+      "source_sha256": "97644f6318eef695a091296edc80e2171ee8e1a7f65df154b55958bc0f2918ab"
     },
     {
       "path": "三角龍/三角龍_web.glb",
@@ -128,15 +128,15 @@
     },
     {
       "path": "三角龍/三角龍.html",
-      "bytes": 2826,
-      "sha256": "71857236b34c98f28586d325e1588ffad62781056b3b8e9d2a10d2eabb98f6bc",
-      "source_sha256": "78d904b9da5c8454a570586bb10f6612b7b9ac3a3d345cb909e4feeaa67f166d"
+      "bytes": 2823,
+      "sha256": "7bfe8e98abddb9acc35a16c1572e1f360f9e1fe09e9f6a7c56eb1a996aa14695",
+      "source_sha256": "7bfe8e98abddb9acc35a16c1572e1f360f9e1fe09e9f6a7c56eb1a996aa14695"
     },
     {
       "path": "展場/index.html",
-      "bytes": 90559,
-      "sha256": "d5f16ac58b211ec7df5a8f2bc3a74e14df6dac71c6f16a6b08e83b26da2abd52",
-      "source_sha256": "a7d611a760b31a5e303d03f189e6ea1909f9b884f12d575930f8e8242132dc4d"
+      "bytes": 89904,
+      "sha256": "471fb0cfb9a7cc65c9b63c8c3b073bf0fbf3c9f9759fa2f73efb8bff95a8ccf9",
+      "source_sha256": "471fb0cfb9a7cc65c9b63c8c3b073bf0fbf3c9f9759fa2f73efb8bff95a8ccf9"
     },
     {
       "path": "大釋迦/大釋迦_web.glb",
@@ -146,9 +146,9 @@
     },
     {
       "path": "大釋迦/大釋迦.html",
-      "bytes": 3966,
-      "sha256": "80f73105ab452d086575a46ac7c968d70bd68bc575ce7ab6f44fc0fac310f81b",
-      "source_sha256": "71311fb1bcc776e5c280dd3badae12950e45805ec76b79872ae5cab7975ee82d"
+      "bytes": 3990,
+      "sha256": "e3392bcc60c302ac6ade0b68fc33ef5247885192a31f876b2b6520b2d4b94740",
+      "source_sha256": "e3392bcc60c302ac6ade0b68fc33ef5247885192a31f876b2b6520b2d4b94740"
     },
     {
       "path": "大釋迦/dashi_71311fb1bcc776e5_tex0.webp",
@@ -182,9 +182,9 @@
     },
     {
       "path": "時鐘屋/時鐘屋.html",
-      "bytes": 7060,
-      "sha256": "e878145b076c0297f2bc11a273765f290ccdd15827102e4f6c124adf1890c11d",
-      "source_sha256": "b24e57c351eccddfbcf904c1f7b039e63f387e63b7141b8a5b5cbf04032fe5c5"
+      "bytes": 7066,
+      "sha256": "ab8a1fe1ad8d0efbb9bb1676d1f9e0048770c87c6d65f3cbf8b5b69c97cb5d0a",
+      "source_sha256": "ab8a1fe1ad8d0efbb9bb1676d1f9e0048770c87c6d65f3cbf8b5b69c97cb5d0a"
     },
     {
       "path": "兔子/兔子_web.glb",
@@ -194,9 +194,9 @@
     },
     {
       "path": "兔子/兔子.html",
-      "bytes": 5748,
-      "sha256": "437dbb10a90e1b0d247047070b0556a32a37bdb1ddfaf087cff583ce731d24db",
-      "source_sha256": "1ea3d4f80e8cf4fb4f7bc6116406f6bd904eb41efc0edb055354fe68eb580cff"
+      "bytes": 5778,
+      "sha256": "8ffb519a4e665c03dceeb04b77d856e5582373e06d1fca2e819cbd41f76cd5ff",
+      "source_sha256": "8ffb519a4e665c03dceeb04b77d856e5582373e06d1fca2e819cbd41f76cd5ff"
     },
     {
       "path": "作品2_藍鳥/第3次_高精細/bluebird_lid_parts_v24.glb",
@@ -211,5 +211,5 @@
       "sha256": "0d3888fc5798603ce6e98f151bd07825a5f161d6741c534faab931970e20d491"
     }
   ],
-  "total_bytes": 476607825
+  "total_bytes": 476607418
 }

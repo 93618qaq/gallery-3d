@@ -17,7 +17,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
 .crumb{font-size:.92rem;margin:18px 0 0}h2.section{font-size:1.4rem;margin:18px 0 0}.lead{color:var(--muted);margin:2px 0 0;font-size:.93rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:18px;padding:0;list-style:none}
 .card{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);height:100%}a.card:hover{border-color:var(--green)}
-.card strong{display:block;font-size:1.3rem}.card .big{display:block;font-size:1.05rem;margin-top:8px}.card small{display:block;color:var(--muted);font-size:.86rem;margin-top:4px}.card progress,.card .due{margin-top:10px}.card progress{background:#e4ebe5}.card progress::-webkit-progress-bar{background:#e4ebe5}.card progress::-webkit-progress-value{background:#3f8b64}.card.empty-card{border-style:dashed;background:transparent;color:var(--muted)}
+.card strong{display:block;font-size:1.3rem}.card .big{display:block;font-size:1.05rem;margin-top:8px}.card small{display:block;color:var(--muted);font-size:.86rem;margin-top:4px}.card progress,.card .due{margin-top:10px}.card progress{background:#e4ebe5}.card progress::-webkit-progress-bar{background:#e4ebe5}.card progress::-webkit-progress-value{background:#3f8b64}
 .due{display:inline-block;background:var(--warm);color:#604616;border-radius:6px;padding:3px 8px;font-size:.85rem}
 .state{display:inline-block;border-radius:6px;padding:1px 7px;font-size:.78rem;font-weight:650;margin-top:4px;white-space:nowrap}.state-done{background:var(--green);color:#fff}.state-doing{background:var(--warm);color:#604616}.state-new{background:#edf1ee;color:#43554e}
 .tag{display:inline-block;border:1px solid #c9a45c;color:#6d4f12;border-radius:5px;padding:0 5px;font-size:.74rem;font-weight:600;margin-left:6px;white-space:nowrap}
@@ -28,7 +28,6 @@ h3{font-size:1.1rem;margin:24px 0 0}
 .card small.facts{display:flex;flex-wrap:wrap;gap:2px 14px}.facts span{white-space:nowrap}
 .filters{display:flex;flex-wrap:wrap;gap:6px}.filters button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px;font-size:.9rem}.filters button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 #copy-box textarea{width:100%;min-height:180px;padding:8px;font-size:.9rem}
-@media(max-width:700px){.todo li{grid-template-columns:1fr}.todo li .edit{justify-self:start}}
 #worklog-form{display:grid;gap:10px;margin:0 0 16px}
 #worklog-form input,#worklog-form textarea{max-width:100%}
 #worklog-form .primary{justify-self:start}
@@ -36,13 +35,14 @@ h3{font-size:1.1rem;margin:24px 0 0}
 #own-worklog-list li{border-top:1px solid var(--line,#dae3dc);padding:9px 0}
 #own-worklog-list p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
 #own-worklog-list span,#worklog-day-label{font-size:.875rem}
+@media(max-width:700px){.todo li{grid-template-columns:1fr}.todo li .edit{justify-self:start}}
 </style>
 </head>
 <body>
 <main>
 <header class="hero">
   <div><p class="brand">松風閣畫廊 · OAT</p><h1>藝術家作品進度</h1><p>六步全部完成，才算「做好了」</p></div>
-  <div class="metric"><div class="metric-top"><output id="count" aria-live="polite"></output><span class="metric-label">件作品做好了</span></div><progress id="progress" aria-label="全部作品步驟完成度"></progress><p id="step-note"></p></div>
+  <div class="metric"><div class="metric-top"><output id="count" aria-live="polite"></output><span class="metric-label">件已建檔作品做好了</span></div><progress id="progress" aria-label="已建檔作品步驟完成度"></progress><p id="step-note"></p></div>
 </header>
 <div class="nav">
   <nav class="tabs" aria-label="頁面"><a href="#/" id="nav-home">藝術家總覽</a><a href="#/todo" id="nav-todo">還沒做的</a></nav>
@@ -81,10 +81,10 @@ h3{font-size:1.1rem;margin:24px 0 0}
 </dialog>
 <script type="application/json" id="baseline">
 {
- "planned": 15,
  "artists": [
   {
    "name": "宋立",
+   "workCount": "12 件",
    "deadline": {
     "label": "12/18 優先作品細修驗收",
     "step": 2
@@ -296,11 +296,11 @@ h3{font-size:1.1rem;margin:24px 0 0}
       "已有展示模型",
       "開蓋版已驗收",
       "已上線",
-      "待核對",
+      "已放入畫廊官網入口",
       "公開展場已放"
      ],
      "url": "https://93618qaq.github.io/gallery-3d/%E4%BD%9C%E5%93%812_%E8%97%8D%E9%B3%A5/%E9%9B%95%E4%BB%B62.html",
-     "next": "核對畫廊官網入口",
+     "next": "做好了",
      "legacy": "[[\"待核對素材位置\",\"已有展示模型\",\"開蓋版已驗收\",\"已上線\",\"待核對\",\"公開展場已放\"],\"https://93618qaq.github.io/gallery-3d/%E4%BD%9C%E5%93%812_%E8%97%8D%E9%B3%A5/%E9%9B%95%E4%BB%B62.html\",\"核對畫廊官網入口\"]"
     },
     {
@@ -462,6 +462,7 @@ h3{font-size:1.1rem;margin:24px 0 0}
   },
   {
    "name": "桂蓮",
+   "workCount": "5 件",
    "works": [
     {
      "name": "仲夏",
@@ -539,7 +540,20 @@ h3{font-size:1.1rem;margin:24px 0 0}
      "next": "素材已在資料夾，3D 畫框展示待查"
     }
    ]
-  }
+  },
+  { "name": "林春宏", "workCount": "還不確定", "works": [] },
+  { "name": "林宗範", "workCount": "5 件", "works": [] },
+  { "name": "王逸家", "workCount": "3 件", "works": [] },
+  { "name": "小宮", "workCount": "2 件", "works": [] },
+  { "name": "謝志康", "workCount": "6 件", "works": [] },
+  { "name": "彭沛琪", "workCount": "15 件", "works": [] },
+  { "name": "怡芬", "workCount": "7 件", "works": [] },
+  { "name": "江宇", "workCount": "11 件", "works": [] },
+  { "name": "奕伶", "workCount": "還不確定", "works": [] },
+  { "name": "翎瑜", "workCount": "7 件", "works": [] },
+  { "name": "小象", "workCount": "8 件", "works": [] },
+  { "name": "林虹妤", "workCount": "1 至 2 件", "works": [] },
+  { "name": "育言", "workCount": "9 件", "works": [] }
  ]
 }
 </script>
@@ -709,29 +723,25 @@ function homeView(works) {
   const list = element("ul", "", "cards");
   for (const artist of data.artists) {
     const own = works.filter(row => row.artist === artist.name);
-    const count = summary(own);
     const link = element("a", "", "card");
     link.href = "#/artist/" + encodeURIComponent(artist.name);
-    link.append(element("strong", artist.name), element("span", "做好了 " + count.done + "／" + count.total / 6 + " 件", "big"));
-    const bar = element("progress");
-    bar.max = count.total || 1;
-    bar.value = count.steps;
-    bar.setAttribute("aria-label", artist.name + "步驟完成度");
-    const facts = element("small", "", "facts");
-    for (const text of ["步驟完成 " + count.steps + "／" + count.total, "製作中 " + count.doing, "還沒開始 " + count.fresh]) facts.append(element("span", text));
-    link.append(bar, facts);
-    const due = deadlineText(artist, own);
-    if (due) link.append(element("span", due, "due"));
+    link.append(element("strong", artist.name), element("span", "本次作品 " + artist.workCount, "big"));
+    if (own.length) {
+      const count = summary(own);
+      const bar = element("progress");
+      bar.max = count.total;
+      bar.value = count.steps;
+      bar.setAttribute("aria-label", artist.name + "已建檔作品步驟完成度");
+      const facts = element("small", "", "facts");
+      for (const text of ["已建檔 " + own.length + " 件", "做好了 " + count.done, "製作中 " + count.doing, "還沒開始 " + count.fresh]) facts.append(element("span", text));
+      link.append(bar, facts);
+      const due = deadlineText(artist, own);
+      if (due) link.append(element("span", due, "due"));
+    } else {
+      link.append(element("small", "作品清單待補"));
+    }
     const item = element("li");
     item.append(link);
-    list.append(item);
-  }
-  const rest = data.planned - data.artists.length;
-  if (rest > 0) {
-    const item = element("li");
-    const card = element("div", "", "card empty-card");
-    card.append(element("strong", "另外 " + rest + " 位"), element("small", "還沒建立資料。把名字和作品告訴 AI 就能加進來。"));
-    item.append(card);
     list.append(item);
   }
   nodes.push(list);
@@ -791,14 +801,19 @@ function workTable(artist, rows) {
 
 function artistView(artist, works) {
   const own = works.filter(row => row.artist === artist.name);
-  const count = summary(own);
   const crumb = element("p", "", "crumb");
   const back = element("a", "← 藝術家總覽");
   back.href = "#/";
   crumb.append(back);
-  const due = deadlineText(artist, own);
-  const lead = element("p", "共 " + own.length + " 件　·　做好了 " + count.done + "　·　製作中 " + count.doing + "　·　還沒開始 " + count.fresh, "lead");
+  const lead = element("p", "本次作品 " + artist.workCount, "lead");
   const nodes = [crumb, element("h2", artist.name, "section"), lead];
+  if (!own.length) {
+    nodes.push(element("p", "作品清單待補", "lead"));
+    return nodes;
+  }
+  const count = summary(own);
+  nodes.push(element("p", "已建檔 " + own.length + " 件　·　做好了 " + count.done + "　·　製作中 " + count.doing + "　·　還沒開始 " + count.fresh, "lead"));
+  const due = deadlineText(artist, own);
   if (due) nodes.push(element("span", due, "due"));
   const choices = ["全部", ...(artist.deadline ? ["優先"] : []), "還沒開始", "製作中", "做好了"];
   const toolbar = element("div", "", "toolbar");

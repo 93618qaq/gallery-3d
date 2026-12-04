@@ -215,7 +215,13 @@
       "bytes": 39936,
       "source_sha256": "5b517ba482c87b7b302e2cc2c76cb30b91d36704d39c8c2af0960260376b9556",
       "sha256": "5b517ba482c87b7b302e2cc2c76cb30b91d36704d39c8c2af0960260376b9556"
+    },
+    {
+      "path": "little-elephant-progress/index.html",
+      "bytes": 7144,
+      "source_sha256": "09e78ed777fa4e1fa5a5369915f5ab94b68ada308d7f89618f43c2dd92dcfc0f",
+      "sha256": "09e78ed777fa4e1fa5a5369915f5ab94b68ada308d7f89618f43c2dd92dcfc0f"
     }
   ],
-  "total_bytes": 477945275
+  "total_bytes": 477952419
 }

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>小象的進度追蹤｜松風閣畫廊</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color: #182c28;
+    background: #f4f7f3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; line-height: 1.5; }
+  main { width: min(720px, 100% - 24px); margin: clamp(12px, 4vw, 44px) auto; }
+  header { padding: clamp(18px, 5vw, 32px); background: #173c33; color: white; border-radius: 16px; }
+  header p { margin: 0 0 4px; color: #bddecb; font-size: .875rem; }
+  h1 { margin: 0; font-size: clamp(1.65rem, 5vw, 2.35rem); }
+  #items { display: grid; gap: 8px; margin-top: 14px; }
+  details { background: white; border: 1px solid #dae3dc; border-radius: 12px; }
+  summary { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px clamp(10px, 3vw, 16px); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; width: 7px; height: 7px; border: solid #214a3e; border-width: 0 2px 2px 0; transform: rotate(-45deg); margin-right: 3px; }
+  details[open] summary::before { transform: translateY(-2px) rotate(45deg); }
+  .item-title { font-weight: 700; }
+  .item-count { margin-inline-start: auto; font-size: .875rem; white-space: nowrap; color: #53675f; }
+  .item-count[data-complete="true"] { color: #224c36; font-weight: 700; }
+  .subtasks { padding: 0 clamp(10px, 3vw, 16px) 8px; }
+  .subtask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6.8rem, 31%); align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid #e4ebe5; }
+  .subtask label { padding-left: 3px; }
+  select {
+    width: 100%; min-height: 44px; padding: 7px 25px 7px 10px; border: 1px solid #aebfb5;
+    border-radius: 8px; color: inherit; background: #f8faf8; font: inherit; cursor: pointer;
+  }
+  select[data-state="進行中"] { background: #f7ead3; color: #604616; }
+  select[data-state="已完成"] { background: #dcefe2; color: #224c36; }
+  :is(select, summary):focus-visible { outline: 3px solid #257b5e; outline-offset: 1px; }
+  .caption, #notice { margin: 10px 0 0; font-size: .875rem; color: #53675f; }
+  .previous-state { margin: 0 0 7px; font-size: .875rem; color: #53675f; }
+  #notice[data-error] { color: #952e34; }
+</style>
+</head>
+<body>
+<main>
+  <header><p>松風閣畫廊</p><h1>小象的進度追蹤</h1></header>
+  <section id="items" aria-label="四個進度項目"></section>
+  <p class="caption">選好進度會自動儲存，只保留在目前的瀏覽器。</p>
+  <p id="notice" role="status"></p>
+</main>
+<script>
+  "use strict";
+  const storageKey = "little-elephant-item-progress-v1";
+  const choices = ["待填寫", "未開始", "進行中", "待確認", "已完成"];
+  const groups = [
+    { id: "details", title: "作品資料收集", tasks: [
+      ["list", "確認作品清單"],
+      ["titles", "收齊作品名稱"],
+      ["specs", "收齊尺寸、媒材與年份"],
+      ["review", "核對資料並補齊缺漏"]
+    ] },
+    { id: "images", title: "圖檔收集", tasks: [
+      ["files", "收齊各件作品的主圖"],
+      ["match", "核對圖檔對應的作品"],
+      ["quality", "檢查清晰度與裁切"],
+      ["organize", "整理檔名與資料夾"]
+    ] },
+    { id: "card", title: "作品卡", tasks: [
+      ["draft", "用作品資料和主圖做初稿"],
+      ["proof", "校對作品名稱、尺寸與圖片"],
+      ["review", "確認版面與內容"],
+      ["export", "輸出作品卡定稿"]
+    ] },
+    { id: "website", title: "官網上架", tasks: [
+      ["draft", "建立官網作品草稿"],
+      ["content", "填寫作品資料並上傳圖片"],
+      ["preview", "檢查手機和電腦預覽"],
+      ["publish", "正式上架並點開確認"]
+    ] }
+  ];
+  const notice = document.querySelector("#notice");
+  const items = document.querySelector("#items");
+
+  function element(tag, text = "", className = "") {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const views = groups.map(group => {
+    const entry = element("details");
+    const summary = element("summary");
+    const title = element("span", group.title, "item-title");
+    const count = element("span", "", "item-count");
+    summary.append(title, count);
+    const subtasks = element("div", "", "subtasks");
+    const previous = element("p", "", "previous-state");
+    previous.hidden = true;
+    subtasks.append(previous);
+    const fields = group.tasks.map(([taskId, caption]) => {
+      const row = element("div", "", "subtask");
+      const label = element("label", caption);
+      const field = element("select");
+      field.id = group.id + "-" + taskId;
+      label.htmlFor = field.id;
+      for (const choice of choices) field.add(new Option(choice, choice));
+      row.append(label, field);
+      subtasks.append(row);
+      return { field, caption };
+    });
+    entry.append(summary, subtasks);
+    items.append(entry);
+    const view = { id: group.id, count, previous, fields };
+    for (const task of fields) task.field.addEventListener("change", () => save(task, view));
+    return view;
+  });
+
+  function showNotice(text, failed = false) {
+    notice.textContent = text;
+    notice.toggleAttribute("data-error", failed);
+  }
+
+  function restore() {
+    try {
+      for (const view of views) {
+        const previous = localStorage.getItem(storageKey + ":" + view.id);
+        view.previous.hidden = !choices.slice(1).includes(previous);
+        view.previous.textContent = view.previous.hidden ? "" : "先前的整項進度　" + previous;
+        for (const {field} of view.fields) {
+          const state = localStorage.getItem(storageKey + ":" + field.id);
+          field.value = choices.includes(state) ? state : choices[0];
+          field.dataset.state = field.value;
+        }
+        updateCount(view);
+      }
+    } catch {
+      showNotice("無法讀取儲存的進度，請確認瀏覽器允許本機儲存。", true);
+    }
+  }
+
+  function updateCount(view) {
+    const complete = view.fields.filter(({field}) => field.value === "已完成").length;
+    view.count.textContent = complete + " / " + view.fields.length + " 已完成";
+    view.count.dataset.complete = String(complete === view.fields.length);
+  }
+
+  function save({field, caption}, view) {
+    try {
+      localStorage.setItem(storageKey + ":" + field.id, field.value);
+    } catch {
+      field.value = field.dataset.state ?? choices[0];
+      showNotice("進度沒有儲存成功，請確認瀏覽器允許本機儲存。", true);
+      return;
+    }
+    field.dataset.state = field.value;
+    updateCount(view);
+    showNotice("已儲存「" + caption + "」。");
+  }
+
+  window.addEventListener("storage", event => {
+    if (event.key === null || event.key.startsWith(storageKey + ":")) restore();
+  });
+  views.forEach(updateCount);
+  restore();
+</script>
+</body>
+</html>

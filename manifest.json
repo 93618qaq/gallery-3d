@@ -209,7 +209,13 @@
       "bytes": 8639216,
       "source_sha256": "0d3888fc5798603ce6e98f151bd07825a5f161d6741c534faab931970e20d491",
       "sha256": "0d3888fc5798603ce6e98f151bd07825a5f161d6741c534faab931970e20d491"
+    },
+    {
+      "path": "songli-progress/index.html",
+      "bytes": 20832,
+      "source_sha256": "742924c5020e8ac592b0b32b2f4f41b344ae82aeaaf99b7599d924c1835decea",
+      "sha256": "742924c5020e8ac592b0b32b2f4f41b344ae82aeaaf99b7599d924c1835decea"
     }
   ],
-  "total_bytes": 477905339
+  "total_bytes": 477926171
 }

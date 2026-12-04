@@ -80,11 +80,60 @@ h3{font-size:1.1rem;margin:24px 0 0}
       <button class="primary">記下今天的工作</button>
     </form>
   </details>
-  <p class="caption">工作紀錄存在這台裝置的瀏覽器。</p>
+  <p class="caption">標「發布版」的紀錄，看得到網頁的人都看得到；其他紀錄只存在這台裝置的瀏覽器。</p>
   <div class="actions"><button type="button" class="secondary" id="close-worklog">關閉</button></div>
 </dialog>
 <script type="application/json" id="baseline">
 {
+ "worklog": {
+  "2026-12-04": [
+   {
+    "createdAt": "2026-12-04T04:08:00.000Z",
+    "subject": "宋立《深夜華爾茲》",
+    "text": "開門＋亮燈做到第三版本機試看，先停在這版，尚未驗收。"
+   },
+   {
+    "createdAt": "2026-12-04T06:13:00.000Z",
+    "subject": "宋立《消逝者 — 被守護的光》",
+    "text": "六步全部完成，第一件「做好了」。公開近看頁也拿掉了「返回展場」。"
+   },
+   {
+    "createdAt": "2026-12-04T07:53:00.000Z",
+    "subject": "宋立《沒有靠岸的思念》",
+    "text": "背上圓門開蓋＋亮燈本機第 3 版，待驗收；累計給看 5 版，計畫重拍後再修。"
+   },
+   {
+    "createdAt": "2026-12-04T09:26:00.000Z",
+    "subject": "宋立《尚未結束的遊戲》",
+    "text": "速做版做到第 3 版先停，尚未驗收；腳間薄片、亮燈與小門未做。"
+   },
+   {
+    "createdAt": "2026-12-04T10:16:00.000Z",
+    "subject": "宋立《我們在不同時光中相遇》",
+    "text": "速做版第 1 版完成，之後細修，尚未驗收。"
+   },
+   {
+    "createdAt": "2026-12-04T10:30:00.000Z",
+    "subject": "雕件排程",
+    "text": "排定 12/5 下午起依序速做：成為王的前夕、世界另一邊的思念、昔日的故事、旁觀者、森林記事官。"
+   },
+   {
+    "createdAt": "2026-12-04T09:55:00.000Z",
+    "subject": "小象工作進度表",
+    "text": "改成選項式快填，儲存後直接顯示當日日誌。"
+   },
+   {
+    "createdAt": "2026-12-04T10:45:00.000Z",
+    "subject": "作品清單",
+    "text": "登記 15 位藝術家件數；新增 7 位藝術家 49 件作品名稱，已建檔共 78 件。排程五件的拍照錄影改為「有影片」（內容未核對）。"
+   },
+   {
+    "createdAt": "2026-12-04T11:26:00.000Z",
+    "subject": "藝術家作品進度頁",
+    "text": "改為藝術家、作品、六步三層版並加上每日工作紀錄與發布版紀錄。"
+   }
+  ]
+ },
  "artists": [
   {
    "name": "宋立",
@@ -1121,7 +1170,10 @@ const ownWorklog = (() => {
   }
   function renderLog() {
     const dayPrefix = prefix + day.value + ":";
-    const notes = [...(readStore(key)[automaticLog]?.[day.value] ?? [])];
+    const notes = [
+      ...(data.worklog?.[day.value] ?? []).map(note => ({...note, published: true})),
+      ...(readStore(key)[automaticLog]?.[day.value] ?? [])
+    ];
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -1137,7 +1189,8 @@ const ownWorklog = (() => {
       const subject = document.createElement("strong");
       subject.textContent = note.subject;
       const time = document.createElement("span");
-      time.textContent = " " + timeFormat.format(new Date(note.createdAt));
+      time.textContent = " " + timeFormat.format(new Date(note.createdAt)) + (note.published ? "　發布版" : "");
+      time.style.whiteSpace = "nowrap"; // 時間和「發布版」不拆開換行
       const text = document.createElement("p");
       text.textContent = note.text;
       row.append(subject, time, text);

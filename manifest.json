@@ -55,9 +55,9 @@
     },
     {
       "path": "作品2_藍鳥/雕件2.html",
-      "bytes": 10734,
-      "source_sha256": "4d59f1910579a288563f3d34c21b31d0dfea663b2d52033c92fefd585f131283",
-      "sha256": "4d59f1910579a288563f3d34c21b31d0dfea663b2d52033c92fefd585f131283"
+      "bytes": 10421,
+      "source_sha256": "aa8b62827534d49095270f8f12d2169140f7ca45f0783122bd1b146b1330cdd9",
+      "sha256": "aa8b62827534d49095270f8f12d2169140f7ca45f0783122bd1b146b1330cdd9"
     },
     {
       "path": "作品2_藍鳥/viewer/GLTFLoader.js",
@@ -211,5 +211,5 @@
       "sha256": "0d3888fc5798603ce6e98f151bd07825a5f161d6741c534faab931970e20d491"
     }
   ],
-  "total_bytes": 477905652
+  "total_bytes": 477905339
 }

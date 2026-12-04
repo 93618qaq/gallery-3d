@@ -212,10 +212,10 @@
     },
     {
       "path": "songli-progress/index.html",
-      "bytes": 20832,
-      "source_sha256": "742924c5020e8ac592b0b32b2f4f41b344ae82aeaaf99b7599d924c1835decea",
-      "sha256": "742924c5020e8ac592b0b32b2f4f41b344ae82aeaaf99b7599d924c1835decea"
+      "bytes": 20937,
+      "source_sha256": "2416e1289b7000adc1dba1466620df6abe9aa0e497096164d4057fdd7d386b64",
+      "sha256": "2416e1289b7000adc1dba1466620df6abe9aa0e497096164d4057fdd7d386b64"
     }
   ],
-  "total_bytes": 477926171
+  "total_bytes": 477926276
 }

@@ -56,8 +56,9 @@ h3{font-size:1.1rem;margin:24px 0 0}
 <form id="edit-form">
   <h2 id="editor-title"></h2>
   <div class="fields" id="fields"></div>
+  <p class="caption" id="save-hint">有變更時，儲存也會加入每日工作紀錄。</p>
   <p class="error" id="save-error" role="alert" hidden></p>
-  <div class="actions"><button type="button" class="secondary" id="cancel">取消</button><button class="primary">儲存進度</button></div>
+  <div class="actions"><button type="button" class="secondary" id="cancel">取消</button><button class="primary" aria-describedby="save-hint">儲存進度</button></div>
 </form>
 </dialog>
 <dialog id="copy-box" aria-labelledby="copy-title">
@@ -67,15 +68,18 @@ h3{font-size:1.1rem;margin:24px 0 0}
 </dialog>
 <dialog id="own-worklog" aria-labelledby="worklog-title">
   <h2 id="worklog-title">每日工作紀錄</h2>
-  <form id="worklog-form">
-    <label>藝術家或工作<input name="subject" list="worklog-artists" required maxlength="120"></label>
-    <datalist id="worklog-artists"></datalist>
-    <label>今天做了什麼<textarea name="note" required maxlength="500" rows="2" placeholder="例如《季夏》完成細修，待確認展場位置"></textarea></label>
-    <button class="primary">記下今天的工作</button>
-  </form>
   <p id="own-worklog-message" class="caption" role="status"></p>
   <label id="worklog-day-label">查看日期 <input id="own-worklog-day" type="date"></label>
   <ul id="own-worklog-list" aria-label="當日工作紀錄"></ul>
+  <details id="manual-worklog">
+    <summary>手動補記（選用）</summary>
+    <form id="worklog-form">
+      <label>藝術家或工作<input name="subject" list="worklog-artists" required maxlength="120"></label>
+      <datalist id="worklog-artists"></datalist>
+      <label>今天做了什麼<textarea name="note" required maxlength="500" rows="2" placeholder="例如《季夏》完成細修，待確認展場位置"></textarea></label>
+      <button class="primary">記下今天的工作</button>
+    </form>
+  </details>
   <p class="caption">工作紀錄存在這台裝置的瀏覽器。</p>
   <div class="actions"><button type="button" class="secondary" id="close-worklog">關閉</button></div>
 </dialog>
@@ -561,6 +565,7 @@ h3{font-size:1.1rem;margin:24px 0 0}
 "use strict";
 const data = JSON.parse(document.querySelector("#baseline").textContent);
 const key = "artist-progress-v1";
+const automaticLog = "__automaticWorklog";
 const legacyKey = "songli-sculpture-progress-v1";
 const headings = ["① 拍照錄影", "② AI 3D 建模", "③ 細修", "④ 作品網頁", "⑤ 官網連結", "⑥ 放進展場"];
 const options = [
@@ -954,12 +959,28 @@ form.addEventListener("submit", event => {
     saveError.hidden = false;
     return;
   }
-  const updated = {...readSaved(), [editing.id]: {
-    states: headings.map((_, index) => input.get("stage" + index)),
-    url,
-    next: input.get("next").trim(),
-    base: signature(editing.original)
-  }};
+  const updated = readSaved();
+  const recent = mergeSaved(editing.original, updated[editing.id]);
+  const submittedValue = (submitted, initial, current) => submitted === initial ? current : submitted;
+  const states = headings.map((_, index) => submittedValue(input.get("stage" + index), editing.states[index], recent.states[index]));
+  const next = submittedValue(input.get("next").trim(), editing.next.trim(), recent.next);
+  const targetUrl = submittedValue(url, editing.url.trim(), recent.url);
+  const changes = states.flatMap((value, index) => value === recent.states[index] ? []
+    : [headings[index] + "：" + recent.states[index] + " → " + value]);
+  if (targetUrl !== recent.url) changes.push(targetUrl ? "更新了作品網頁網址。" : "清除了作品網頁網址。");
+  if (next !== recent.next) changes.push(next ? "下一步／備註：" + next : "清除了下一步／備註。");
+  if (!changes.length) {
+    editor.close();
+    notice.textContent = "沒有變更。";
+    return;
+  }
+  const now = new Date();
+  const day = ownWorklog.dayFor(now);
+  const logs = updated[automaticLog] ?? {};
+  updated[editing.id] = { states, url: targetUrl, next, base: signature(editing.original) };
+  updated[automaticLog] = { ...logs, [day]: [...(logs[day] ?? []), {
+    subject: editing.id, text: changes.join("\n"), createdAt: now.toISOString()
+  }] };
   try {
     localStorage.setItem(key, JSON.stringify(updated));
   } catch {
@@ -973,8 +994,9 @@ form.addEventListener("submit", event => {
   const scroll = window.scrollY;
   render();
   window.scrollTo(0, scroll);
-  notice.textContent = "已儲存「" + id + "」";
+  notice.textContent = "已儲存「" + id + "」，並加入每日工作紀錄。";
   [...document.querySelectorAll(".edit")].find(button => button.dataset.id === id)?.focus({preventScroll: true});
+  ownWorklog.show(day, "已更新進度，並加入每日工作紀錄。");
 });
 
 document.querySelector("#copy").addEventListener("click", async () => {
@@ -1007,7 +1029,7 @@ window.addEventListener("storage", event => {
 render();
 </script>
 <script>
-(() => {
+const ownWorklog = (() => {
   "use strict";
   const prefix = "artist-progress-own-worklog-v1:";
   const dialog = document.querySelector("#own-worklog");
@@ -1033,7 +1055,7 @@ render();
   }
   function renderLog() {
     const dayPrefix = prefix + day.value + ":";
-    const notes = [];
+    const notes = [...(readStore(key)[automaticLog]?.[day.value] ?? [])];
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -1083,17 +1105,20 @@ render();
     displayNotice("已存入今天的工作紀錄。");
     renderLog();
   });
-  document.querySelector("#open-worklog").addEventListener("click", () => {
-    day.value = day.max = dayFormat.format(new Date());
-    displayNotice("");
+  function show(recordDay = dayFormat.format(new Date()), status = "") {
+    day.max = dayFormat.format(new Date());
+    day.value = recordDay;
+    displayNotice(status);
     renderLog();
-    dialog.showModal();
-  });
+    if (!dialog.open) dialog.showModal();
+  }
+  document.querySelector("#open-worklog").addEventListener("click", () => show());
   document.querySelector("#close-worklog").addEventListener("click", () => dialog.close());
   day.addEventListener("change", () => { displayNotice(""); renderLog(); });
   window.addEventListener("storage", event => {
-    if (dialog.open && (event.key === null || event.key.startsWith(prefix))) renderLog();
+    if (dialog.open && (event.key === null || event.key === key || event.key.startsWith(prefix))) renderLog();
   });
+  return { show, dayFor: date => dayFormat.format(date) };
 })();
 </script>
 </body>

@@ -29,6 +29,13 @@ h3{font-size:1.1rem;margin:24px 0 0}
 .filters{display:flex;flex-wrap:wrap;gap:6px}.filters button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px;font-size:.9rem}.filters button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 #copy-box textarea{width:100%;min-height:180px;padding:8px;font-size:.9rem}
 @media(max-width:700px){.todo li{grid-template-columns:1fr}.todo li .edit{justify-self:start}}
+#worklog-form{display:grid;gap:10px;margin:0 0 16px}
+#worklog-form input,#worklog-form textarea{max-width:100%}
+#worklog-form .primary{justify-self:start}
+#own-worklog-list{list-style:none;padding:0;margin:10px 0 0}
+#own-worklog-list li{border-top:1px solid var(--line,#dae3dc);padding:9px 0}
+#own-worklog-list p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+#own-worklog-list span,#worklog-day-label{font-size:.875rem}
 </style>
 </head>
 <body>
@@ -40,6 +47,7 @@ h3{font-size:1.1rem;margin:24px 0 0}
 <div class="nav">
   <nav class="tabs" aria-label="頁面"><a href="#/" id="nav-home">藝術家總覽</a><a href="#/todo" id="nav-todo">還沒做的</a></nav>
   <button type="button" class="secondary" id="copy"></button>
+  <button type="button" class="secondary" id="open-worklog">每日工作紀錄</button>
 </div>
 <div id="view"></div>
 <div class="caption"><p>你按「更新」改的內容只存在這台裝置的瀏覽器。要讓 AI 記下來或更新公開版，按「複製我改過的進度」貼給 AI。</p><output id="notice" role="status"></output></div>
@@ -56,6 +64,20 @@ h3{font-size:1.1rem;margin:24px 0 0}
   <h2 id="copy-title">請全選複製，貼給 AI</h2>
   <textarea id="copy-text" readonly aria-label="改過的進度"></textarea>
   <div class="actions"><button type="button" class="secondary" id="copy-close">關閉</button></div>
+</dialog>
+<dialog id="own-worklog" aria-labelledby="worklog-title">
+  <h2 id="worklog-title">每日工作紀錄</h2>
+  <form id="worklog-form">
+    <label>藝術家或工作<input name="subject" list="worklog-artists" required maxlength="120"></label>
+    <datalist id="worklog-artists"></datalist>
+    <label>今天做了什麼<textarea name="note" required maxlength="500" rows="2" placeholder="例如《季夏》完成細修，待確認展場位置"></textarea></label>
+    <button class="primary">記下今天的工作</button>
+  </form>
+  <p id="own-worklog-message" class="caption" role="status"></p>
+  <label id="worklog-day-label">查看日期 <input id="own-worklog-day" type="date"></label>
+  <ul id="own-worklog-list" aria-label="當日工作紀錄"></ul>
+  <p class="caption">工作紀錄存在這台裝置的瀏覽器。</p>
+  <div class="actions"><button type="button" class="secondary" id="close-worklog">關閉</button></div>
 </dialog>
 <script type="application/json" id="baseline">
 {
@@ -968,6 +990,96 @@ window.addEventListener("storage", event => {
   }
 });
 render();
+</script>
+<script>
+(() => {
+  "use strict";
+  const prefix = "artist-progress-own-worklog-v1:";
+  const dialog = document.querySelector("#own-worklog");
+  const form = document.querySelector("#worklog-form");
+  const day = document.querySelector("#own-worklog-day");
+  const message = document.querySelector("#own-worklog-message");
+  const list = document.querySelector("#own-worklog-list");
+  const dayFormat = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+  });
+  const timeFormat = new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+  const artists = document.querySelector("#worklog-artists");
+  for (const artist of data.artists) {
+    const option = document.createElement("option");
+    option.value = artist.name;
+    artists.append(option);
+  }
+  function displayNotice(text, error = false) {
+    message.textContent = text;
+    message.classList.toggle("error", error);
+  }
+  function renderLog() {
+    const dayPrefix = prefix + day.value + ":";
+    const notes = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith(dayPrefix)) notes.push(JSON.parse(localStorage.getItem(key)));
+      }
+    } catch {
+      displayNotice("無法讀取瀏覽器裡的工作紀錄。", true);
+      return;
+    }
+    notes.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const items = notes.map(note => {
+      const row = document.createElement("li");
+      const subject = document.createElement("strong");
+      subject.textContent = note.subject;
+      const time = document.createElement("span");
+      time.textContent = " " + timeFormat.format(new Date(note.createdAt));
+      const text = document.createElement("p");
+      text.textContent = note.text;
+      row.append(subject, time, text);
+      return row;
+    });
+    if (!items.length) {
+      const empty = document.createElement("li");
+      empty.textContent = "這一天還沒有工作紀錄。";
+      items.push(empty);
+    }
+    list.replaceChildren(...items);
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const subject = form.elements.subject.value.trim();
+    const text = form.elements.note.value.trim();
+    if (!subject || !text) return displayNotice("請填寫藝術家或工作名稱，以及今天做了什麼。", true);
+    const now = new Date();
+    const currentDay = dayFormat.format(now);
+    try {
+      localStorage.setItem(prefix + currentDay + ":" + crypto.randomUUID(), JSON.stringify({
+        subject, text, createdAt: now.toISOString()
+      }));
+    } catch {
+      displayNotice("工作紀錄尚未儲存，請確認瀏覽器允許本機儲存。", true);
+      return;
+    }
+    form.elements.note.value = "";
+    day.max = currentDay;
+    day.value = currentDay;
+    displayNotice("已存入今天的工作紀錄。");
+    renderLog();
+  });
+  document.querySelector("#open-worklog").addEventListener("click", () => {
+    day.value = day.max = dayFormat.format(new Date());
+    displayNotice("");
+    renderLog();
+    dialog.showModal();
+  });
+  document.querySelector("#close-worklog").addEventListener("click", () => dialog.close());
+  day.addEventListener("change", () => { displayNotice(""); renderLog(); });
+  window.addEventListener("storage", event => {
+    if (dialog.open && (event.key === null || event.key.startsWith(prefix))) renderLog();
+  });
+})();
 </script>
 </body>
 </html>

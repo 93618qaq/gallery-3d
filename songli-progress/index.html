@@ -127,7 +127,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "24 × 23 × 30",
     "urgent": true,
     "states": [
-      "待定位原素材",
+      "有影片",
       "待查",
       "待查",
       "待查",
@@ -135,7 +135,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
       "待查"
     ],
     "url": "",
-    "next": "先對上素材與既有模型"
+    "next": "12/1 影片已在作品資料夾，下一步建模"
   },
   {
     "name": "世界另一邊的思念",
@@ -232,7 +232,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "",
     "urgent": false,
     "states": [
-      "待核對素材位置",
+      "有照片和影片",
       "已有展示模型",
       "開蓋細修待驗收",
       "已上線",
@@ -247,7 +247,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "",
     "urgent": false,
     "states": [
-      "待核對素材位置",
+      "有照片和影片",
       "已有展示模型",
       "開蓋版已驗收",
       "已上線",
@@ -262,7 +262,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "",
     "urgent": false,
     "states": [
-      "待核對素材位置",
+      "有影片",
       "已有展示模型",
       "待核對指定版本",
       "已上線",
@@ -277,7 +277,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "",
     "urgent": false,
     "states": [
-      "待核對素材位置",
+      "有照片和影片",
       "已有展示模型",
       "待核對指定版本",
       "已上線",
@@ -292,7 +292,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "",
     "urgent": false,
     "states": [
-      "待核對素材位置",
+      "有照片和影片",
       "已有展示模型",
       "待核對指定版本",
       "已上線",
@@ -307,7 +307,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "",
     "urgent": false,
     "states": [
-      "待核對素材位置",
+      "有照片和影片",
       "已有展示模型",
       "待核對指定版本",
       "已上線",
@@ -322,7 +322,7 @@ dialog{max-width:min(640px,calc(100vw - 24px));width:100%;max-height:calc(100dvh
     "size": "",
     "urgent": false,
     "states": [
-      "待核對素材位置",
+      "有照片和影片",
       "已有展示模型",
       "待核對指定版本",
       "已上線",
@@ -372,11 +372,21 @@ function signature(row) {
   return JSON.stringify([row.states, row.url, row.next]);
 }
 
-// 這件作品的發布內容有更新時，以新發布版為準，舊的瀏覽器修改不再蓋住它。
+// 逐欄合併：只套用瀏覽器裡真的改過的欄位。步驟和網址遇到發布版也更新時以發布版為準；打過的備註一律保留。
 function workList() {
   return baseline.map(row => {
     const saved = overrides[row.name];
-    return saved && (!saved.base || saved.base === signature(row)) ? {...row, ...saved} : row;
+    if (!saved || !Array.isArray(saved.states)) return row;
+    if (!saved.base) return {...row, ...saved};
+    let before;
+    try { before = JSON.parse(saved.base); } catch { return row; }
+    const pick = (mine, old, now) => mine !== old && now === old ? mine : now;
+    return {
+      ...row,
+      states: row.states.map((now, index) => pick(saved.states[index], before[0][index], now)),
+      url: pick(saved.url, before[1], row.url),
+      next: saved.next !== before[2] ? saved.next : row.next
+    };
   });
 }
 

@@ -212,9 +212,9 @@
     },
     {
       "path": "songli-progress/index.html",
-      "bytes": 688155,
-      "source_sha256": "c576fef26776f4829fa9ae66574e33a3a06463c80c36ba448d996237020c41c8",
-      "sha256": "c576fef26776f4829fa9ae66574e33a3a06463c80c36ba448d996237020c41c8"
+      "bytes": 691616,
+      "source_sha256": "47b20e5d614795e857a7d57e2133234492d30629da4406a22cb35a913d9831fa",
+      "sha256": "47b20e5d614795e857a7d57e2133234492d30629da4406a22cb35a913d9831fa"
     },
     {
       "path": "little-elephant-progress/index.html",
@@ -223,5 +223,5 @@
       "sha256": "09e78ed777fa4e1fa5a5369915f5ab94b68ada308d7f89618f43c2dd92dcfc0f"
     }
   ],
-  "total_bytes": 478600638
+  "total_bytes": 478604099
 }

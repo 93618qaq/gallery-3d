@@ -34,7 +34,7 @@ h3{font-size:1.1rem;margin:24px 0 0}
 #own-worklog-list{list-style:none;padding:0;margin:10px 0 0}
 #own-worklog-list li{border-top:1px solid var(--line,#dae3dc);padding:9px 0}
 #own-worklog-list p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
-#own-worklog-list span,#worklog-day-label{font-size:.875rem}
+#own-worklog-list span{font-size:.875rem}
 @media(max-width:700px){.todo li{grid-template-columns:1fr}.todo li .edit{justify-self:start}}
   /* Show which controls can be used before the pointer reaches them. */
   :root {
@@ -99,7 +99,7 @@ h3{font-size:1.1rem;margin:24px 0 0}
   .nav .tabs a:hover:not([aria-current="page"]) { background: var(--control-hover); }
   .filters button[aria-pressed="true"]::before { content: "✓ " / ""; }
   #open-worklog { background: var(--mint); color: var(--green); font-weight: 700; }
-  #own-worklog > details > summary { margin-block: 8px; }
+  #manual-worklog > summary { margin-block: 8px; }
  
 
 :root {
@@ -210,6 +210,15 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
 }
 
 </style>
+<style>
+#own-worklog[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#worklog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line)}
+#worklog-head h2{margin:0}
+#worklog-scroll{overflow-y:auto;min-height:0;padding:0 22px 20px;overscroll-behavior:contain}
+#own-worklog-list h3{position:sticky;top:0;margin:14px 0 0;padding:9px 0 7px;font-size:1.05rem;background:white;border-bottom:2px solid var(--ink)}
+#own-worklog-list ul{list-style:none;padding:0;margin:0}
+#own-worklog-list li:first-child{border-top:0}
+</style>
 </head>
 <body>
 <main>
@@ -243,21 +252,24 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
   <div class="actions"><button type="button" class="secondary" id="copy-close">關閉</button></div>
 </dialog>
 <dialog id="own-worklog" aria-labelledby="worklog-title">
-  <h2 id="worklog-title">每日工作紀錄</h2>
-  <p id="own-worklog-message" class="caption" role="status"></p>
-  <label id="worklog-day-label">查看日期 <input id="own-worklog-day" type="date"></label>
-  <ul id="own-worklog-list" aria-label="當日工作紀錄"></ul>
-  <details id="manual-worklog">
-    <summary>手動補記（選用）</summary>
-    <form id="worklog-form">
-      <label>藝術家或工作<input name="subject" list="worklog-artists" required maxlength="120"></label>
-      <datalist id="worklog-artists"></datalist>
-      <label>今天做了什麼<textarea name="note" required maxlength="500" rows="2" placeholder="例如《季夏》完成細修，待確認展場位置"></textarea></label>
-      <button class="primary">記下今天的工作</button>
-    </form>
-  </details>
-  <p class="caption">標「發布版」的紀錄，看得到網頁的人都看得到；其他紀錄只存在這台裝置的瀏覽器。</p>
-  <div class="actions"><button type="button" class="secondary" id="close-worklog">關閉</button></div>
+  <div id="worklog-head">
+    <h2 id="worklog-title">工作紀錄</h2>
+    <button type="button" class="secondary" id="close-worklog">關閉</button>
+  </div>
+  <div id="worklog-scroll">
+    <p id="own-worklog-message" class="caption" role="status"></p>
+    <details id="manual-worklog">
+      <summary>手動補記（選用）</summary>
+      <form id="worklog-form">
+        <label>藝術家或工作<input name="subject" list="worklog-artists" required maxlength="120"></label>
+        <datalist id="worklog-artists"></datalist>
+        <label>今天做了什麼<textarea name="note" required maxlength="500" rows="2" placeholder="例如《季夏》完成細修，待確認展場位置"></textarea></label>
+        <button class="primary">記下今天的工作</button>
+      </form>
+    </details>
+    <p class="caption">最新的在最上面。標「發布版」的紀錄，看得到網頁的人都看得到；其他紀錄只存在這台裝置的瀏覽器。</p>
+    <div id="own-worklog-list" aria-label="工作紀錄，新到舊"></div>
+  </div>
 </dialog>
 <script type="application/json" id="baseline">
 {
@@ -1547,7 +1559,7 @@ form.addEventListener("submit", event => {
   window.scrollTo(0, scroll);
   notice.textContent = "已儲存「" + id + "」，並加入每日工作紀錄。";
   [...document.querySelectorAll(".edit")].find(button => button.dataset.id === id)?.focus({preventScroll: true});
-  ownWorklog.show(day, "已更新進度，並加入每日工作紀錄。");
+  ownWorklog.show("已更新進度，並加入每日工作紀錄。");
 });
 
 document.querySelector("#copy").addEventListener("click", async () => {
@@ -1588,7 +1600,7 @@ const ownWorklog = (() => {
   const prefix = "artist-progress-own-worklog-v1:";
   const dialog = document.querySelector("#own-worklog");
   const form = document.querySelector("#worklog-form");
-  const day = document.querySelector("#own-worklog-day");
+  const scroller = document.querySelector("#worklog-scroll");
   const message = document.querySelector("#own-worklog-message");
   const list = document.querySelector("#own-worklog-list");
   const dayFormat = new Intl.DateTimeFormat("sv-SE", {
@@ -1596,6 +1608,9 @@ const ownWorklog = (() => {
   });
   const timeFormat = new Intl.DateTimeFormat("zh-TW", {
     timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+  const dateFormat = new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei", month: "long", day: "numeric", weekday: "short"
   });
   const artists = document.querySelector("#worklog-artists");
   for (const artist of data.artists) {
@@ -1607,43 +1622,68 @@ const ownWorklog = (() => {
     message.textContent = text;
     message.classList.toggle("error", error);
   }
-  function renderLog() {
-    const dayPrefix = prefix + day.value + ":";
-    const notes = [
-      ...(data.worklog?.[day.value] ?? []).map(note => ({...note, published: true})),
-      ...(readStore(key)[automaticLog]?.[day.value] ?? [])
-    ];
+  function allNotes() {
+    const days = new Map();
+    const add = (day, note) => {
+      if (!days.has(day)) days.set(day, []);
+      days.get(day).push(note);
+    };
+    for (const [day, notes] of Object.entries(data.worklog ?? {})) {
+      for (const note of notes) add(day, {...note, published: true});
+    }
+    for (const [day, notes] of Object.entries(readStore(key)[automaticLog] ?? {})) {
+      for (const note of notes) add(day, note);
+    }
     try {
       for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key?.startsWith(dayPrefix)) notes.push(JSON.parse(localStorage.getItem(key)));
+        const name = localStorage.key(i);
+        if (name?.startsWith(prefix)) add(name.slice(prefix.length, prefix.length + 10), JSON.parse(localStorage.getItem(name)));
       }
     } catch {
       displayNotice("無法讀取瀏覽器裡的工作紀錄。", true);
-      return;
     }
-    notes.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
-    const items = notes.map(note => {
-      const row = document.createElement("li");
-      const subject = document.createElement("strong");
-      subject.textContent = note.subject;
-      const time = document.createElement("span");
-      const timeLabel = note.createdAt
-        ? (note.approximateTime ? "約 " : "") + timeFormat.format(new Date(note.createdAt))
-        : "時間未確認";
-      time.textContent = " " + timeLabel + (note.published ? "　發布版" : "");
-      time.style.whiteSpace = "nowrap"; // 時間和「發布版」不拆開換行
-      const text = document.createElement("p");
-      text.textContent = note.text;
-      row.append(subject, time, text);
-      return row;
+    return [...days].sort(([a], [b]) => b.localeCompare(a));
+  }
+  function dayTitle(day) {
+    const today = dayFormat.format(new Date());
+    const yesterday = dayFormat.format(Date.now() - 86400000);
+    const label = (day.slice(0, 4) === today.slice(0, 4) ? "" : day.slice(0, 4) + "年")
+      + dateFormat.format(new Date(day + "T12:00:00+08:00"));
+    return day === today ? "今天　" + label : day === yesterday ? "昨天　" + label : label;
+  }
+  function entryRow(note) {
+    const row = document.createElement("li");
+    const subject = document.createElement("strong");
+    subject.textContent = note.subject;
+    const time = document.createElement("span");
+    const timeLabel = note.createdAt
+      ? (note.approximateTime ? "約 " : "") + timeFormat.format(new Date(note.createdAt))
+      : "時間未確認";
+    time.textContent = timeLabel + (note.published ? "　發布版" : "");
+    time.style.whiteSpace = "nowrap"; // 時間和「發布版」不拆開換行
+    const text = document.createElement("p");
+    text.textContent = note.text;
+    row.append(subject, " ", time, text); // 空格放在外面，長作品名才不會被時間擠到斷字
+    return row;
+  }
+  function renderLog() {
+    const sections = allNotes().map(([day, notes]) => {
+      notes.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+      const section = document.createElement("section");
+      section.dataset.day = day;
+      const heading = document.createElement("h3");
+      heading.textContent = dayTitle(day);
+      const rows = document.createElement("ul");
+      rows.append(...notes.map(entryRow));
+      section.append(heading, rows);
+      return section;
     });
-    if (!items.length) {
-      const empty = document.createElement("li");
-      empty.textContent = "這一天還沒有工作紀錄。";
-      items.push(empty);
+    if (!sections.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "還沒有工作紀錄。";
+      sections.push(empty);
     }
-    list.replaceChildren(...items);
+    list.replaceChildren(...sections);
   }
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -1651,9 +1691,8 @@ const ownWorklog = (() => {
     const text = form.elements.note.value.trim();
     if (!subject || !text) return displayNotice("請填寫藝術家或工作名稱，以及今天做了什麼。", true);
     const now = new Date();
-    const currentDay = dayFormat.format(now);
     try {
-      localStorage.setItem(prefix + currentDay + ":" + crypto.randomUUID(), JSON.stringify({
+      localStorage.setItem(prefix + dayFormat.format(now) + ":" + crypto.randomUUID(), JSON.stringify({
         subject, text, createdAt: now.toISOString()
       }));
     } catch {
@@ -1661,21 +1700,17 @@ const ownWorklog = (() => {
       return;
     }
     form.elements.note.value = "";
-    day.max = currentDay;
-    day.value = currentDay;
     displayNotice("已存入今天的工作紀錄。");
     renderLog();
   });
-  function show(recordDay = dayFormat.format(new Date()), status = "") {
-    day.max = dayFormat.format(new Date());
-    day.value = recordDay;
+  function show(status = "") {
     displayNotice(status);
     renderLog();
     if (!dialog.open) dialog.showModal();
+    scroller.scrollTop = 0;
   }
   document.querySelector("#open-worklog").addEventListener("click", () => show());
   document.querySelector("#close-worklog").addEventListener("click", () => dialog.close());
-  day.addEventListener("change", () => { displayNotice(""); renderLog(); });
   window.addEventListener("storage", event => {
     if (dialog.open && (event.key === null || event.key === key || event.key.startsWith(prefix))) renderLog();
   });

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="宋立《旁觀者》的 3D 作品頁。">
+<title>旁觀者｜宋立｜松風閣畫廊</title>
+<link rel="stylesheet" href="./viewer.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
+</head>
+<body>
+<header><div><h1>旁觀者</h1><p class="artist">宋立</p></div>
+<button id="overview" type="button" aria-pressed="false" disabled>看全景</button></header>
+<aside class="toolbar"><nav aria-label="作品操作">
+<button id="tvlight" aria-pressed="false" disabled>電視開燈</button>
+<button data-v="home">回正面</button>
+<button data-v="tv">看電視</button>
+<button data-v="side">斜看電視</button>
+<button data-v="sw">看開關</button>
+</nav><p id="msg" role="status">作品載入中…</p></aside>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {addPedestal, installOverview} from './viewer.js';
+let overview;
+
+const renderer = new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = T.SRGBColorSpace;
+document.body.append(renderer.domElement);
+const scene = new T.Scene();
+scene.background = null;
+renderer.setClearColor(0x000000,0);
+scene.add(new T.HemisphereLight(0xffffff, 0x9a9690, 2.0));
+const key = new T.DirectionalLight(0xffffff, 1.5); key.position.set(1.5, 3, 2.5); scene.add(key);
+const fill = new T.DirectionalLight(0xfff2e0, .6); fill.position.set(-2, 1.5, -1); scene.add(fill);
+const camera = new T.PerspectiveCamera(35, innerWidth / innerHeight, .005, 30);
+// 掃描時把「上」抓歪約 5 度：照四隻椅腳的著地面扶正。模型和電視畫面不動，改轉鏡頭、展台和燈
+const UP = new T.Vector3(-.0774, .9961, -.0411).normalize();
+const LEVEL = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), UP);
+camera.up.copy(UP);
+const stage = addPedestal(scene,{top:new T.Vector3(.0078,.0091,.018),radius:.183,orientation:LEVEL});
+key.position.applyQuaternion(LEVEL); fill.position.applyQuaternion(LEVEL);
+scene.children.filter(o => o.isHemisphereLight).forEach(o => o.position.copy(UP));
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false; controls.enableDamping = true;
+controls.minDistance = .08; controls.maxDistance = 3.5;
+controls.maxPolarAngle = Math.PI / 2 - .04;
+
+// 電視內部：關燈顏色沿用原模型貼圖（打同樣的燈）；開燈顏色直接取自原片亮燈畫面
+const TV = {value: 0};
+function tvMaterial(body) {
+  const m = body.clone();
+  m.map = null; m.vertexColors = true; m.side = T.DoubleSide;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uTv = TV;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _colorlit;\nvarying vec3 vLit;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = _colorlit.rgb;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLit;\nuniform float uTv;')
+      .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb * (1.0 - uTv);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vLit * uTv;')
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vLit, uTv);');
+  };
+  return m;
+}
+const loader = new GLTFLoader();
+const load = u => loader.loadAsync(u);
+const FRONT_YAW = 135;
+let ready = false, lamp = null;
+const holder = new T.Group(); scene.add(holder);
+(async () => {
+  const [body, inside] = await Promise.all([load('./model-web.glb'), load('./tv.glb')]);
+  const root = body.scene;
+  root.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(root);
+  const s = 0.30 / (box.max.y - box.min.y);
+  const c = box.getCenter(new T.Vector3());
+  let bodyMat = null; root.traverse(o => { if (o.isMesh && !bodyMat) bodyMat = o.material; });
+  inside.scene.traverse(o => { if (o.isMesh) o.material = tvMaterial(bodyMat); });
+  root.add(inside.scene);
+  root.scale.multiplyScalar(s);
+  root.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+  const wrap = new T.Group(); wrap.add(root); wrap.rotation.y = T.MathUtils.degToRad(FRONT_YAW);
+  holder.add(wrap);
+  await Promise.all([loadViews(), loadLever(), loadWalls()]);
+  const artwork = new T.Box3().setFromObject(holder,true);
+  overview = installOverview(camera, controls, () => stage.bounds.clone().union(artwork), () => look(...VIEWS.home));
+  document.querySelector('#tvlight').disabled = false;
+  document.querySelector('#msg').textContent = '拖曳旋轉・捲動或雙指縮放';
+  ready = true;
+})().catch(e => { document.getElementById('msg').textContent = '載入失敗：' + e; });
+
+// ── 右側開關：重建軟體做不出這麼細的金屬件，照多張原片量出的位置、長短、角度另外做 ──
+let leverArm = null; const leverOn = new T.Quaternion(), leverOff = new T.Quaternion();
+function metalEnv() {
+  const s = new T.Scene(); s.background = new T.Color(0x8d8b86);
+  for (const [c, x, y, z, w, h] of [[0xffffff, 0, 5, 0, 8, 8], [0xffffff, 4, 1, 3, 3, 6], [0xe8e6e0, -5, 0, -1, 4, 6], [0x2a2825, 0, -5, 0, 10, 10]]) {
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color: c, side: T.DoubleSide}));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+  }
+  return new T.PMREMGenerator(renderer).fromScene(s, .04).texture;
+}
+async function loadLever() {
+  const L = await (await fetch('./lever.json')).json();
+  const mat = new T.MeshStandardMaterial({vertexColors: true, metalness: .55, roughness: .28, flatShading: true, side: T.DoubleSide, envMap: metalEnv()});
+  const total = L.position.length / 3;
+  const part = (from, to, origin) => {
+    const g = new T.BufferGeometry(), col = new T.Color();
+    const pos = L.position.slice(from * 3, to * 3).map((v, i) => v - origin[i % 3]), rgb = [];
+    for (let i = from; i < to; i++) { col.setRGB(L.color[i * 3], L.color[i * 3 + 1], L.color[i * 3 + 2], T.SRGBColorSpace); rgb.push(col.r, col.g, col.b); }
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
+    g.setIndex(L.index.filter(i => i >= from && i < to).map(i => i - from)); g.computeVertexNormals();
+    const m = new T.Mesh(g, mat); m.position.set(...origin); scene.add(m); return m;
+  };
+  part(0, L.nbody, [0, 0, 0]);
+  leverArm = part(L.nbody, total, L.pivot);
+  leverOn.setFromUnitVectors(new T.Vector3(...L.off).normalize(), new T.Vector3(...L.on).normalize());
+}
+
+// ── 椅背花窗：貼圖上的洞照原片打通（模型檔內），這裡補洞的內壁 ──
+async function loadWalls() {
+  for (const file of ['./walls.json']) {                        // 花窗洞壁
+    const L = await (await fetch(file)).json();
+    const g = new T.BufferGeometry(), col = new T.Color(), rgb = [];
+    for (let i = 0; i < L.color.length; i += 3) { col.setRGB(L.color[i], L.color[i + 1], L.color[i + 2], T.SRGBColorSpace); rgb.push(col.r, col.g, col.b); }
+    g.setAttribute('position', new T.Float32BufferAttribute(L.position, 3)); g.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
+    g.setIndex(L.index); g.computeVertexNormals();
+    scene.add(new T.Mesh(g, new T.MeshStandardMaterial({vertexColors: true, roughness: .85, metalness: 0, side: T.DoubleSide})));
+  }
+}
+
+// ── 電視窗口：開口裡直接用原片畫面貼在量到的深度上，依觀看角度混合最近的幾張 ──
+let photo = null;
+const size = new T.Vector2();
+const targets = [];
+const target = i => targets[i] || (targets[i] = new T.WebGLRenderTarget(4, 4, {samples: 4}));
+const quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const quadScene = new T.Scene(), portalScene = new T.Scene();
+const N = 8;                                    // 同時混合上限
+const OFF_MIN_YAW = -1;                         // 比這個更偏左就沒有關燈原片
+const winRT = new T.WebGLRenderTarget(4, 4, {depthBuffer: false});
+const quadMat = new T.ShaderMaterial({
+  uniforms: {map: {value: Array(N).fill(null)}, w: {value: Array(N).fill(0)}, dim: {value: 0}},
+  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `uniform sampler2D map[${N}]; uniform float w[${N}]; uniform float dim; varying vec2 v;
+    void main(){ vec3 c = vec3(0.0); float a = 0.0; vec4 t;
+      ${[...Array(N).keys()].map(i => `t = texture2D(map[${i}], v); c += t.rgb * t.a * w[${i}]; a += t.a * w[${i}];`).join('\n')}
+      vec3 r = c / max(a, 1e-4);
+      r = mix(r, mix(r, vec3(dot(r, vec3(.2126, .7152, .0722))), .65) * .24, dim);   // 關燈但這個角度沒拍過：開燈原片整張壓暗
+      gl_FragColor = a > 1e-4 ? vec4(r, 1.0) : vec4(0.0); }`,
+  blending: T.NoBlending, depthTest: false, depthWrite: false,
+});
+const quad = new T.Mesh(new T.PlaneGeometry(2, 2), quadMat); quad.frustumCulled = false; quadScene.add(quad);
+const portalMat = new T.ShaderMaterial({
+  uniforms: {map: {value: winRT.texture}, res: {value: new T.Vector2(1, 1)}},
+  vertexShader: 'attribute float fade; varying float f; void main(){ f = fade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D map; uniform vec2 res; varying float f; void main(){ vec4 t = texture2D(map, gl_FragCoord.xy / res); if (t.a < 0.01) discard; gl_FragColor = vec4(t.rgb / t.a, t.a * f); }',
+  transparent: true, depthWrite: false, side: T.DoubleSide,
+});
+
+// 每張原片曲面：顏色取自照片、alpha 帶著這塊面的可信度
+function viewMaterial(tex) {
+  return new T.ShaderMaterial({
+    uniforms: {map: {value: tex}},
+    vertexShader: 'attribute float conf; varying vec2 v; varying float k; void main(){ v = uv; k = conf; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 v; varying float k; void main(){ gl_FragColor = vec4(texture2D(map, v).rgb, k); }',
+    blending: T.NoBlending, side: T.DoubleSide,
+  });
+}
+
+async function loadViews() {
+  const meta = await (await fetch('./tvviews/views.json')).json();
+  const bin = await (await fetch('./tvviews/views.bin')).arrayBuffer();
+  const texLoader = new T.TextureLoader();
+  const views = await Promise.all(meta.views.map(async v => {
+    const tex = await texLoader.loadAsync('./tvviews/' + v.tex);
+    tex.flipY = false; tex.colorSpace = T.NoColorSpace; tex.anisotropy = 4;
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(bin, v.offset, v.nv * 3), 3));
+    g.setAttribute('uv', new T.BufferAttribute(new Float32Array(bin, v.offset + v.nv * 12, v.nv * 2), 2));
+    g.setAttribute('conf', new T.BufferAttribute(new Float32Array(bin, v.offset + v.nv * 20, v.nv), 1));
+    g.setIndex(new T.BufferAttribute(new Uint32Array(bin, v.offset + v.nv * 24, v.nt * 3), 1));
+    const mesh = new T.Mesh(g, viewMaterial(tex));
+    mesh.frustumCulled = false;
+    const sc = new T.Scene(); sc.add(mesh);
+    return {...v, scene: sc};
+  }));
+  // 開口形狀：把量到的輪廓點連成平滑曲線，邊緣一小圈淡出接回模型的電視框
+  const curve = new T.CatmullRomCurve3(meta.portal.map(p => new T.Vector3(...p)), true, 'centripetal');
+  const pts = curve.getPoints(96).slice(0, 96), c = new T.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const at = (p, k) => p.clone().sub(c).multiplyScalar(k).add(c);
+  const pos = [], fade = [], idx = [];
+  pos.push(c.x, c.y, c.z); fade.push(1);
+  for (const [k, f] of [[.95, 1], [1.035, 0]]) for (const p of pts) { const q = at(p, k); pos.push(q.x, q.y, q.z); fade.push(f); }
+  for (let i = 0; i < 96; i++) { const j = (i + 1) % 96; idx.push(0, 1 + i, 1 + j, 1 + i, 97 + i, 97 + j, 1 + i, 97 + j, 1 + j); }
+  const pg = new T.BufferGeometry();
+  pg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); pg.setAttribute('fade', new T.Float32BufferAttribute(fade, 1)); pg.setIndex(idx);
+  portalScene.add(new T.Mesh(pg, portalMat));
+  photo = {meta, views};
+}
+
+// 目前鏡頭相對電視開口的（左右角, 上下角）
+function viewAngle() {
+  const {origin, axes} = photo.meta;
+  const d = [0, 1, 2].map(i => camera.position.getComponent(i) - origin[i]);
+  const L = axes.map(a => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]);
+  return [Math.atan2(L[0], L[2]) * 180 / Math.PI, Math.asin(L[1] / Math.hypot(...L)) * 180 / Math.PI];
+}
+function blend(set, [x, y]) {
+  // 角度越接近的原片比重越高；剛好對到某張時幾乎只用那一張
+  const near = photo.views.map((v, i) => [i, v.set === set ? (v.angle[0] - x) ** 2 + (1.3 * (v.angle[1] - y)) ** 2 : Infinity])
+    .sort((a, b) => a[1] - b[1]).slice(0, 4);
+  return near.map(([i, d]) => [i, Math.exp(-(d - near[0][1]) / 14)]);
+}
+function drawWindow() {
+  if (!photo) return;
+  const ang = viewAngle(), list = [];
+  const dark = TV.value < .5 && ang[0] < OFF_MIN_YAW;          // 關燈原片只拍到正面到右側
+  const w = blend(TV.value >= .5 || dark ? 'lit' : 'off', ang), sum = w.reduce((s, e) => s + e[1], 0);
+  for (const [i, v] of w) if (v / sum > .008) list.push([i, v / sum]);
+  quadMat.uniforms.dim.value = dark ? 1 : 0;
+  if (window.__solo != null) list.splice(0, list.length, [window.__solo, 1]);
+  window.__last = {ang, list: list.map(([i, v]) => [i, photo.views[i].ref, photo.views[i].set, !!photo.views[i].guess, +v.toFixed(3)])};
+  renderer.getDrawingBufferSize(size);
+  renderer.setClearColor(0x000000, 0);
+  list.forEach(([i], k) => {
+    const rt = target(k);
+    if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);
+    renderer.setRenderTarget(rt); renderer.clear();
+    renderer.render(photo.views[i].scene, camera);
+  });
+  for (let k = 0; k < N; k++) {
+    quadMat.uniforms.map.value[k] = target(k < list.length ? k : 0).texture;
+    quadMat.uniforms.w.value[k] = k < list.length ? list[k][1] : 0;
+  }
+  if (winRT.width !== size.x || winRT.height !== size.y) winRT.setSize(size.x, size.y);
+  portalMat.uniforms.res.value.copy(size);
+  renderer.setRenderTarget(winRT); renderer.render(quadScene, quadCam);
+  renderer.setRenderTarget(null);
+  renderer.autoClear = false;
+  renderer.render(portalScene, camera);
+  renderer.autoClear = true;
+}
+
+function look(t, az, el, d) {
+  const a = T.MathUtils.degToRad(az), e = T.MathUtils.degToRad(el);
+  d *= Math.max(1,.82 / camera.aspect);
+  controls.target.set(...t);
+  camera.position.set(d * Math.sin(a) * Math.cos(e), d * Math.sin(e), d * Math.cos(a) * Math.cos(e)).applyQuaternion(LEVEL).add(controls.target);
+  controls.update();
+}
+const VIEWS = {home: [[0, .15, 0], 0, 12, .85], tv: [[-.008, .183, .06], 0, 6, .2], side: [[-.006, .183, .055], -32, 0, .17], sw: [[.085, .094, .053], 52, 10, .13]};
+for (const b of document.querySelectorAll('button[data-v]')) b.onclick = () => { overview?.clear(); look(...VIEWS[b.dataset.v]); };
+const tvBtn = document.getElementById('tvlight');
+let on = false;
+tvBtn.onclick = () => { on = !on; tvBtn.setAttribute('aria-pressed', on); tvBtn.textContent = on ? '電視關燈' : '電視開燈'; };
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); overview?.resize(); });
+look(...VIEWS.home);
+renderer.setAnimationLoop(() => {
+  TV.value = on ? 1 : 0;   // 像真的開關燈直接切：兩組畫面淡入淡出會疊出黑色霧斑
+  if (leverArm) leverArm.quaternion.rotateTowards(on ? leverOn : leverOff, .12);   // 撥桿跟著扳：關燈朝下、開燈朝上
+  controls.update(); renderer.render(scene, camera); drawWindow();
+});
+window.__ready = () => ready;
+window.__setTV = v => { on = v >= .5; TV.value = on ? 1 : 0; };
+window.__dbg = {controls, camera, look, TV, holder, pedestal:stage.plinth};
+</script>
+</body>
+</html>

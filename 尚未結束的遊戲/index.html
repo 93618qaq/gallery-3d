@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="宋立《尚未結束的遊戲》的 3D 作品頁。">
+<title>尚未結束的遊戲｜宋立｜松風閣畫廊</title>
+<link rel="stylesheet" href="./viewer.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
+</head>
+<body>
+<header><div><h1>尚未結束的遊戲</h1><p class="artist">宋立</p></div>
+<button id="overview" type="button" aria-pressed="false" disabled>看全景</button></header>
+<aside class="toolbar"><nav aria-label="作品操作">
+<button id="power" aria-pressed="false" disabled>開燈</button>
+<button data-v="home">回正面</button>
+<button data-v="game">看遊戲機</button>
+<button data-v="face">看貓臉</button>
+<button data-v="back">看椅背</button>
+<button id="spin" aria-pressed="false">自動旋轉</button>
+<button id="plain" aria-pressed="false" hidden>看純外形</button>
+</nav><p id="msg" role="status">作品載入中…</p></aside>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {addPedestal, installOverview} from './viewer.js';
+let overview;
+
+const q = new URLSearchParams(location.search);
+const renderer = new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.NoToneMapping;
+document.body.append(renderer.domElement);
+
+const scene = new T.Scene();
+scene.background = null;
+renderer.setClearColor(0x000000,0);
+scene.add(new T.HemisphereLight(0xffffff, 0x999999, 2.1));
+for (const p of [[3,4,5], [-4,2,-3]]) { const l = new T.DirectionalLight(0xffffff, .8); l.position.set(...p); scene.add(l); }
+const lamp = new T.DirectionalLight(0xffffff, 1.35); scene.add(lamp);
+
+const camera = new T.PerspectiveCamera(35, innerWidth / innerHeight, .005, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - .04;   // 底面沒拍到，不開放從下面看
+controls.minDistance = .14;
+controls.maxDistance = 3.5;
+
+// 座標單位公尺；正面朝 +Z。[看向的點, 左右角, 俯角, 距離]
+const VIEWS = {
+  home:   [[0, .148, 0],        0, 14, .62],
+  face:   [[-.036, .258, .012], -4,  8, .24],
+  game:   [[.008, .205, .035],  26, 10, .23],
+  shoe:   [[.045, .15, .07],    42,  4, .28],
+  switch: [[.095, .095, 0],     80, 12, .30],
+  back:   [[0, .14, 0],        180, 14, .62],
+  feet:   [[0, .055, 0],        38, 20, .40],
+};
+function look(target, yaw, pitch, dist) {
+  const a = yaw * Math.PI / 180, b = pitch * Math.PI / 180;
+  const k = Math.max(1, .95 / camera.aspect);   // 直式螢幕拉遠
+  controls.target.set(...target);
+  camera.position.set(
+    target[0] + dist * k * Math.sin(a) * Math.cos(b),
+    target[1] + dist * k * Math.sin(b),
+    target[2] + dist * k * Math.cos(a) * Math.cos(b));
+  controls.update();
+}
+function go(name) { overview?.clear(); controls.autoRotate = false; spin.setAttribute('aria-pressed', 'false'); look(...VIEWS[name]); }
+const spin = document.querySelector('#spin'), plain = document.querySelector('#plain'), msg = document.querySelector('#msg');
+go('home');
+for (const b of document.querySelectorAll('button[data-v]')) b.onclick = () => go(b.dataset.v);
+spin.onclick = () => { controls.autoRotate = !controls.autoRotate; spin.setAttribute('aria-pressed', controls.autoRotate); };
+
+const originals = new Map(), clay = new T.MeshStandardMaterial({color:0xb9b4ac, roughness:.75, side:T.DoubleSide});
+plain.onclick = () => {
+  const on = plain.getAttribute('aria-pressed') !== 'true';
+  plain.setAttribute('aria-pressed', on);
+  for (const [mesh, material] of originals) mesh.material = on ? clay : material;
+  if (litWindow && !on) litWindow.visible = lit;
+  if (spill) spill.visible = lit && !on;
+};
+
+// 亮燈：窗內畫面取自原片撥開關後的亮燈段，疊在原模型上；模型檔本身不變
+const power = document.querySelector('#power');
+let lit = false, litWindow = null, spill = null;
+function light(on) {
+  lit = on;
+  power.setAttribute('aria-pressed', on);
+  power.textContent = on ? '關燈' : '開燈';
+  if (litWindow) litWindow.visible = on;
+  if (spill) spill.visible = on && plain.getAttribute('aria-pressed') !== 'true';
+}
+power.onclick = () => light(!lit);
+// 點作品側面的撥桿也能開關（位置照模型上的撥桿）
+const lever = new T.Mesh(new T.SphereGeometry(.012), new T.MeshBasicMaterial());
+lever.position.set(.108, .085, .025);
+lever.updateMatrixWorld();
+let down = null;
+const ray = new T.Raycaster();
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+  const hit = ray.intersectObject(lever)[0];
+  if (!hit) return;
+  const front = ray.intersectObjects([...originals.keys()], false)[0];
+  if (!front || front.distance > hit.distance - .004) light(!lit);   // 撥桿被擋住時不反應
+});
+
+// 自查用：?v=face 或 ?yaw=&pitch=&dist=&tx=&ty=&tz=，&shot=1 隱藏按鈕
+window.sculpture = {ready:false, look, go, plain:() => plain.onclick(), light, isLit:() => lit};
+if (q.has('shot')) document.body.classList.add('shot');
+
+// 網頁燈光沒有影子，深縫裡會冒出原作沒有的灰白反光；照 cav11.bin（每個頂點露出多少）壓掉
+const cavity = fetch('./cav12.bin?h=46e86982').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+function hideCreviceGlare(o) {
+  const mat = o.material;
+  cavity.then(buf => {
+    if (!buf || buf.byteLength !== o.geometry.attributes.position.count) return;
+    o.geometry.setAttribute('cav', new T.BufferAttribute(new Uint8Array(buf), 1, true));
+    mat.onBeforeCompile = s => {
+      s.vertexShader = 'attribute float cav;\nvarying float vCav;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCav = cav;');
+      s.fragmentShader = 'varying float vCav;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= smoothstep(0.15, 0.55, vCav);');
+    };
+    mat.needsUpdate = true;
+    window.sculpture.creviceReady = true;
+  });
+}
+
+new GLTFLoader().load('./model-web.glb', gltf => {
+  scene.add(gltf.scene);
+  const artwork = new T.Box3().setFromObject(gltf.scene, true);
+  const center = artwork.getCenter(new T.Vector3());
+  const size = artwork.getSize(new T.Vector3());
+  const stage = addPedestal(scene,{top:new T.Vector3(center.x,artwork.min.y-.0005,center.z),
+    radius:Math.max(.166,Math.hypot(size.x,size.z)*.54)});
+  overview = installOverview(camera, controls, () => stage.bounds.clone().union(artwork), () => go('home'));
+  window.sculpture.controls = controls;
+  window.sculpture.camera = camera;
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    originals.set(o, o.material);
+    if (o.material.name === 'g0') hideCreviceGlare(o);
+    for (const key of ['map', 'normalMap', 'roughnessMap'])
+      if (o.material[key]) o.material[key].anisotropy = renderer.capabilities.getMaxAnisotropy();
+  });
+  if (VIEWS[q.get('v')]) go(q.get('v'));
+  if (q.has('yaw')) look([+(q.get('tx') ?? 0), +(q.get('ty') ?? .148), +(q.get('tz') ?? 0)],
+    +q.get('yaw'), +(q.get('pitch') ?? 14), +(q.get('dist') ?? .62));
+  if (q.has('plain')) plain.onclick();
+  new GLTFLoader().load('./window8b.glb?h=033f07e3', extra => {
+    const meshes = {};
+    extra.scene.traverse(o => { if (o.isMesh) meshes[o.material.name] = o; });
+    const win = meshes.unlit;
+    win.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const onMat = new T.MeshBasicMaterial({map: meshes.lit.material.map, toneMapped: false});
+    onMat.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const offMat = new T.MeshBasicMaterial({map: win.material.map, toneMapped: false});   // 照原片顏色，不加反光
+    win.material = offMat;
+    originals.set(win, offMat);
+    scene.add(win);
+    litWindow = {set visible(v) { const plainOn = plain.getAttribute('aria-pressed') === 'true';
+      const m = v ? onMat : originals.get(win); if (!plainOn) win.material = m; }};
+    new GLTFLoader().load('./spill8.glb?h=ca7fb705', sp => {
+      spill = sp.scene;
+      spill.traverse(o => { if (!o.isMesh) return; const m = o.material; m.toneMapped = false; m.depthWrite = false;
+        m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; });
+      scene.add(spill);
+      const c = document.createElement('canvas'); c.width = c.height = 128;     // 燈泡光暈
+      const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(.18, 'rgba(255,232,160,.55)');
+      r.addColorStop(.5, 'rgba(255,205,90,.16)'); r.addColorStop(1, 'rgba(255,190,60,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+      const halo = new T.CanvasTexture(c); halo.colorSpace = T.SRGBColorSpace;
+      for (const [x, y, z, size] of [[-.0039, .21786, .02891, .0095], [.00398, .22496, .02179, .0085]]) {
+        const sp1 = new T.Sprite(new T.SpriteMaterial({map: halo, blending: T.AdditiveBlending, depthWrite: false,
+          toneMapped: false, transparent: true, opacity: .62}));
+        sp1.position.set(x, y, z); sp1.scale.set(size, size, 1); spill.add(sp1);
+      }
+      if (q.has('lit')) light(true); else light(lit);
+      power.disabled = false;
+      msg.textContent = '拖曳旋轉・捲動或雙指縮放';
+      window.sculpture.ready = true;
+    }, undefined, () => { msg.textContent = '亮燈畫面載入失敗，請重新整理'; });
+  }, undefined, () => { msg.textContent = '亮燈畫面載入失敗，請重新整理'; });
+}, e => { if (e.total) msg.textContent = `模型載入中… ${Math.round(e.loaded / e.total * 100)}%`; },
+   () => { msg.textContent = '模型載入失敗，請重新整理'; });
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); overview?.resize();
+});
+renderer.setAnimationLoop(() => { controls.update(); lamp.position.copy(camera.position); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

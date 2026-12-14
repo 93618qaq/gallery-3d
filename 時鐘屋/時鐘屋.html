@@ -17,7 +17,8 @@
 <script type="importmap">{"imports":{"three":"../展場/lib/three.module.js"}}</script>
 </head>
 <body>
-<div id="status" role="status">模型載入中…</div>
+<main id="sculpture-viewer" aria-label="3D 作品"></main>
+<div id="sculpture-controls"><div id="status" role="status">模型載入中…</div>
 <nav aria-label="試看控制">
   <button data-view="front" aria-pressed="true">正面</button>
   <button data-view="drawer" aria-pressed="false">看抽屜</button>
@@ -34,7 +35,48 @@
 .artwork-notice--dock{position:fixed;z-index:2;inset:auto 12px max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
 .artwork-notice--dock+#status{bottom:calc(94px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
 .shot .artwork-notice{display:none}
-.artwork-notice .artwork-notice-map{display:inline;pointer-events:auto;color:#1e5a4c;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}.artwork-notice .artwork-notice-map:focus-visible{outline:2px solid #1e5a4c;outline-offset:2px}</style><aside class="artwork-notice artwork-notice--flex" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end --></nav>
+.artwork-notice .artwork-notice-map{display:inline;pointer-events:auto;color:#1e5a4c;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}.artwork-notice .artwork-notice-map:focus-visible{outline:2px solid #1e5a4c;outline-offset:2px}</style><aside class="artwork-notice artwork-notice--flex" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end --></nav></div>
+<style id="sculpture-viewer-layout">
+html { height: auto; overflow: visible; }
+body {
+  display: flex; flex-direction: column;
+  height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible;
+}
+body > header {
+  box-sizing: border-box; position: relative; inset: auto; flex: none;
+  margin: 0; padding: max(12px, env(safe-area-inset-top)) clamp(12px, 4vw, 48px) 4px;
+}
+#sculpture-viewer { position: relative; min-width: 0; flex: 1 0 16rem; overflow: hidden; }
+#sculpture-viewer > canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+}
+#sculpture-controls {
+  box-sizing: border-box; flex: none; min-width: 0;
+  padding: 6px 10px max(12px, env(safe-area-inset-bottom)); text-align: center;
+}
+#sculpture-controls > :is(nav,footer,.panel,.toolbar,.gallery-tray) {
+  position: static; inset: auto; transform: none; margin: 0 auto;
+}
+#sculpture-controls > :is(nav,.panel) {
+  display: flex; flex-wrap: wrap; justify-content: center; padding: 3px 0;
+}
+#sculpture-controls > .panel #status { order: -1; }
+#sculpture-controls > #status {
+  position: static; inset: auto; margin: 4px auto;
+  width: fit-content; max-width: 100%; padding: 4px 9px; font-size: 13px;
+}
+#sculpture-controls .artwork-notice {
+  position: static; inset: auto; flex-basis: 100%;
+  max-width: min(100%, 46rem); margin-inline: auto;
+}
+#sculpture-controls .artwork-notice[hidden],
+#sculpture-controls #status[hidden],
+body.shot #sculpture-controls { display: none; }
+#sculpture-controls #gallery-overview {
+  min-width: 0; background: #f6e9d8; color: #30241c; border: 1px solid #fff9ee;
+  border-radius: 999px; padding-inline: 12px;
+}
+</style>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from '../展場/lib/addons/OrbitControls.js';
@@ -42,12 +84,12 @@ import {GLTFLoader} from '../作品2_藍鳥/viewer/GLTFLoader.js';
 
 const renderer = new T.WebGLRenderer({antialias: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
+
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
-document.body.append(renderer.domElement);
+const viewer = document.querySelector('#sculpture-viewer');viewer.append(renderer.domElement);
 
 const scene = new T.Scene();
 scene.background = new T.Color(0xe9e6e1);
@@ -72,7 +114,7 @@ table.position.y = -.0004;
 table.receiveShadow = true;
 scene.add(table);
 
-const camera = new T.PerspectiveCamera(35, innerWidth / innerHeight, .005, 20);
+const camera = new T.PerspectiveCamera(35, viewer.clientWidth / viewer.clientHeight, .005, 20);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enablePan = false;
 controls.enableDamping = true;
@@ -150,12 +192,14 @@ new GLTFLoader().load('./時鐘屋_web.glb?v=b24e57c351eccddf', gltf => {
 }, () => { status.textContent = '模型載入失敗，請回對話告知。'; });
 
 show('front');
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+function resizeViewer() {
+  camera.aspect = viewer.clientWidth / viewer.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(viewer.clientWidth, viewer.clientHeight, false);
   show(current);
-});
+}
+resizeViewer();
+new ResizeObserver(resizeViewer).observe(viewer);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 </script>
 </body>

@@ -3,7 +3,8 @@
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#eeeae2;color:#25231f;font-family:-apple-system,"PingFang TC",sans-serif}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header{position:fixed;top:24px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:start;pointer-events:none}header>*{pointer-events:auto}h1{margin:8px 0;font:400 36px "Songti TC",serif;letter-spacing:.1em}small{letter-spacing:.14em;color:#615a4f}p{font-size:13px;line-height:1.7}a,button{font:inherit;color:inherit;background:#faf8f2ed;border:1px solid #a9a193;border-radius:24px;min-height:44px;padding:10px 17px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.96)}:focus-visible{outline:3px solid #805c27;outline-offset:3px}button[aria-pressed=true]{background:#302c25;color:white}button:disabled{opacity:.45;cursor:wait}footer{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:20px;right:20px;text-align:center;pointer-events:none}footer>*{pointer-events:auto}nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#status{position:fixed;top:44%;left:15%;right:15%;text-align:center;background:#faf8f2e8;padding:16px;border-radius:12px;line-height:1.8}#status[hidden]{display:none}.help{color:#514b42;font-size:12px;margin:12px 0 0}@media(max-width:600px){header{left:18px;right:18px;top:20px}header a{font-size:12px;padding:10px 12px}header p{max-width:180px;font-size:12px}h1{font-size:28px}small{font-size:10px}footer{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}nav{gap:6px}button{font-size:13px;padding:9px 13px}.help{font-size:11px;margin-top:8px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 <header><div><small>松風閣畫廊 · 細看作品</small><h1>交響樂曲</h1><p>轉一轉，細看刻紋與釉色。</p></div><a id="back" href="../展場/index.html?intro=0">← 返回展場</a></header>
-<div id="status" role="status" aria-live="polite">交響樂曲 載入中…</div>
+<main id="sculpture-viewer" aria-label="3D 作品"></main>
+<div id="sculpture-controls"><div id="status" role="status" aria-live="polite">交響樂曲 載入中…</div>
 <footer><nav aria-label="作品檢視操作"><button id="front" disabled>回正面</button><button id="rear" disabled>看背面</button><button id="closer" disabled>＋ 放大</button><button id="farther" disabled>－ 縮小</button><button id="spin" disabled aria-pressed="false">自動旋轉：關</button></nav><p class="help">電腦：拖曳旋轉・滾輪縮放・視角不開放底部<br>手機：單指旋轉・雙指縮放・視角不開放底部</p><!-- artwork-notice:start --><style>
 .artwork-notice{box-sizing:border-box;width:max-content;max-width:min(100%,46rem);margin:6px auto 0;padding:7px 12px;border:1px solid #d6c8b4;border-radius:8px;background:#fffaf2;color:#332b22;text-align:center;pointer-events:none;overflow-wrap:anywhere}
 .artwork-notice p{margin:0;color:inherit;font:400 13px/1.45 system-ui,"PingFang TC",sans-serif}
@@ -12,16 +13,57 @@
 .artwork-notice--dock{position:fixed;z-index:2;inset:auto 12px max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
 .artwork-notice--dock+#status{bottom:calc(94px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
 .shot .artwork-notice{display:none}
-.artwork-notice .artwork-notice-map{display:inline;pointer-events:auto;color:#1e5a4c;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}.artwork-notice .artwork-notice-map:focus-visible{outline:2px solid #1e5a4c;outline-offset:2px}</style><aside class="artwork-notice artwork-notice--inline" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end --></footer>
+.artwork-notice .artwork-notice-map{display:inline;pointer-events:auto;color:#1e5a4c;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}.artwork-notice .artwork-notice-map:focus-visible{outline:2px solid #1e5a4c;outline-offset:2px}</style><aside class="artwork-notice artwork-notice--inline" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end --></footer></div>
 <script type="importmap">{"imports":{"three":"../展場/lib/three.module.js","three/addons/":"../展場/lib/addons/"}}</script>
+<style id="sculpture-viewer-layout">
+html { height: auto; overflow: visible; }
+body {
+  display: flex; flex-direction: column;
+  height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible;
+}
+body > header {
+  box-sizing: border-box; position: relative; inset: auto; flex: none;
+  margin: 0; padding: max(12px, env(safe-area-inset-top)) clamp(12px, 4vw, 48px) 4px;
+}
+#sculpture-viewer { position: relative; min-width: 0; flex: 1 0 16rem; overflow: hidden; }
+#sculpture-viewer > canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+}
+#sculpture-controls {
+  box-sizing: border-box; flex: none; min-width: 0;
+  padding: 6px 10px max(12px, env(safe-area-inset-bottom)); text-align: center;
+}
+#sculpture-controls > :is(nav,footer,.panel,.toolbar,.gallery-tray) {
+  position: static; inset: auto; transform: none; margin: 0 auto;
+}
+#sculpture-controls > :is(nav,.panel) {
+  display: flex; flex-wrap: wrap; justify-content: center; padding: 3px 0;
+}
+#sculpture-controls > .panel #status { order: -1; }
+#sculpture-controls > #status {
+  position: static; inset: auto; margin: 4px auto;
+  width: fit-content; max-width: 100%; padding: 4px 9px; font-size: 13px;
+}
+#sculpture-controls .artwork-notice {
+  position: static; inset: auto; flex-basis: 100%;
+  max-width: min(100%, 46rem); margin-inline: auto;
+}
+#sculpture-controls .artwork-notice[hidden],
+#sculpture-controls #status[hidden],
+body.shot #sculpture-controls { display: none; }
+#sculpture-controls #gallery-overview {
+  min-width: 0; background: #f6e9d8; color: #30241c; border: 1px solid #fff9ee;
+  border-radius: 999px; padding-inline: 12px;
+}
+</style>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from '../作品2_藍鳥/viewer/GLTFLoader.js';
 import {MeshoptDecoder} from '../作品2_藍鳥/viewer/meshopt_decoder.module.js';
 import {OrbitControls} from 'three/addons/OrbitControls.js';
 const status=document.querySelector('#status'),buttons=[...document.querySelectorAll('button')],reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);r.domElement.tabIndex=0;r.domElement.setAttribute('aria-label','交響樂曲立體檢視；拖曳旋轉，滾輪縮放；方向鍵旋轉，加減鍵縮放，Home回正面');
-const s=new THREE.Scene();s.background=new THREE.Color(0xeeeae2);const cam=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.001,20);
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;const viewer = document.querySelector('#sculpture-viewer');viewer.append(r.domElement);r.domElement.tabIndex=0;r.domElement.setAttribute('aria-label','交響樂曲立體檢視；拖曳旋轉，滾輪縮放；方向鍵旋轉，加減鍵縮放，Home回正面');
+const s=new THREE.Scene();s.background=new THREE.Color(0xeeeae2);const cam=new THREE.PerspectiveCamera(35,viewer.clientWidth / viewer.clientHeight,.001,20);
 const c=new OrbitControls(cam,r.domElement);c.enableDamping=!reduced;c.dampingFactor=.08;c.minDistance=.29;c.maxDistance=1.5;c.rotateSpeed=.8;c.zoomSpeed=.8;c.enablePan=false;c.minPolarAngle=Math.PI/9;c.maxPolarAngle=Math.PI/2-.08;c.screenSpacePanning=false;c.autoRotateSpeed=1;
 s.add(new THREE.HemisphereLight(0xffffff,0x77716a,1.8));const key=new THREE.DirectionalLight(0xfff5e8,2.2);key.position.set(1,2,3);s.add(key);const fill=new THREE.DirectionalLight(0xffffff,1.4);fill.position.set(-2,1,-2);s.add(fill);
 let home=.7,loaded=false,obj;const spin=document.querySelector('#spin');
@@ -45,5 +87,5 @@ document.querySelector('#front').onclick=()=>view();document.querySelector('#rea
 spin.onclick=()=>{c.autoRotate=!c.autoRotate;spin.setAttribute('aria-pressed',String(c.autoRotate));spin.textContent=`自動旋轉：${c.autoRotate?'開':'關'}`};c.addEventListener('start',stop);
 r.domElement.addEventListener('keydown',e=>{if(!loaded||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();stop();if(e.key==='Home'){view();return}if(['+','=','-'].includes(e.key)){zoom(e.key==='-'?1.25:.8);return}const sp=new THREE.Spherical().setFromVector3(cam.position.clone().sub(c.target));if(e.key==='ArrowLeft')sp.theta-=.15;if(e.key==='ArrowRight')sp.theta+=.15;if(e.key==='ArrowUp')sp.phi-=.15;if(e.key==='ArrowDown')sp.phi+=.15;sp.phi=THREE.MathUtils.clamp(sp.phi,c.minPolarAngle,c.maxPolarAngle);sp.makeSafe();cam.position.copy(c.target).add(new THREE.Vector3().setFromSpherical(sp));c.update()});
 document.querySelector('#back').onclick=e=>{if(new URLSearchParams(location.search).get('from')==='gallery'){e.preventDefault();window.close();setTimeout(()=>location.assign('../展場/index.html?intro=0'),150)}};
-function resize(){r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();home=Math.max(.62,.15/(Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.aspect));if(loaded)view()}addEventListener('resize',resize);resize();window.__sculpture={camera:cam,controls:c,renderer:r,scene:s,THREE};r.setAnimationLoop(()=>{if(!document.hidden){c.update();r.render(s,cam)}});
+function resize(){r.setSize(viewer.clientWidth, viewer.clientHeight, false);cam.aspect=viewer.clientWidth / viewer.clientHeight;cam.updateProjectionMatrix();home=Math.max(.62,.15/(Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.aspect));if(loaded)view()}new ResizeObserver(resize).observe(viewer);resize();window.__sculpture={camera:cam,controls:c,renderer:r,scene:s,THREE};r.setAnimationLoop(()=>{if(!document.hidden){c.update();r.render(s,cam)}});
 </script></html>

@@ -62,7 +62,19 @@
 <nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button><button data-real="116" disabled>尚未結束的遊戲・載入中</button><button data-real="117" disabled>旁觀者・載入中</button></nav>
 <div id="crouch"><button id="crouchUp" type="button" aria-pressed="false" title="按住慢慢站起（快速鍵：空白鍵）">按住站起 ▲（空白鍵）</button><button id="crouchDn" type="button" aria-pressed="false" title="按住慢慢蹲下（快速鍵：C）">按住蹲下 ▼（C 鍵）</button></div>
 <div id="name" role="status" aria-live="polite"></div>
-<div id="tourNote">宋立優先展</div>
+<div id="tourNote">宋立優先展</div><!-- artwork-notice:start --><style>
+.artwork-notice{box-sizing:border-box;width:max-content;max-width:min(100%,46rem);margin:6px auto 0;padding:7px 12px;border:1px solid #d6c8b4;border-radius:8px;background:#fffaf2;color:#332b22;text-align:center;pointer-events:none;overflow-wrap:anywhere}
+.artwork-notice p{margin:0;color:inherit;font:400 13px/1.45 system-ui,"PingFang TC",sans-serif}
+.artwork-notice p+p{margin-top:2px;font-weight:600}
+.artwork-notice--flex{flex:0 0 100%;order:2}
+.artwork-notice--dock{position:fixed;z-index:2;inset:auto 12px max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+.artwork-notice--dock+#status{bottom:calc(94px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+.shot .artwork-notice{display:none}
+.artwork-notice .artwork-notice-map{display:inline;pointer-events:auto;color:#1e5a4c;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}.artwork-notice .artwork-notice-map:focus-visible{outline:2px solid #1e5a4c;outline-offset:2px}
+.artwork-notice--exhibition{position:fixed;z-index:17;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);margin:0}
+body.inspect .artwork-notice--exhibition{top:calc(95px + env(safe-area-inset-top))}
+@media(max-width:600px){.artwork-notice--exhibition{top:calc(123px + env(safe-area-inset-top))}body.inspect .artwork-notice--exhibition{top:calc(153px + env(safe-area-inset-top))}}
+</style><aside class="artwork-notice artwork-notice--exhibition" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end -->
 <div id="tag" aria-hidden="true"></div>
 <div id="hint">拖曳看四周　WASD／方向鍵走路　按住 C 蹲下、按住空白鍵站起　點作品近看　按任一鍵略過開場</div>
 <div id="joy" role="group" aria-label="移動搖桿；也可用方向鍵或 WASD 移動"><div id="knob" aria-hidden="true"></div></div>

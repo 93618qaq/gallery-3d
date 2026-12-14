@@ -5,6 +5,7 @@
   </div>
   <button id="gallery-overview" type="button" disabled>看全景</button>
 </header>
+<main id="gallery-viewer" aria-label="3D 作品"></main>
 <aside class="gallery-tray">
   <nav class="gallery-controls" aria-label="作品操作"><button id="window-light" aria-pressed="false" disabled>窗內開燈</button><button id="window-view" disabled>近看圓窗</button><button id="home">回正面</button><button id="normal" hidden>有／無貼圖</button><button id="spin">自動旋轉</button></nav>
   <div class="gallery-notes">
@@ -115,6 +116,32 @@ html:not([data-gallery-stage]) body canvas { visibility: hidden; }
   .gallery-controls button { transition: none; }
 }
 body.shot :is(.gallery-ident,.gallery-tray) { display: none; }
+</style>
+<style id="gallery-reserved-layout">
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+#gallery-viewer {
+  position: relative;
+  flex: 1 0 16rem;
+}
+#gallery-viewer > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gallery-tray {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  flex: none;
+  margin: 0 auto max(12px, env(safe-area-inset-bottom));
+}
 </style>
 <script type="module">
 const galleryStages = new WeakMap();
@@ -380,7 +407,7 @@ function mountGalleryStage(Three, scene, renderer, camera, artwork, oldGround, h
   return stage;
 }
 
-import * as T from 'three';import{OrbitControls}from'./lib/OrbitControls.js';import{GLTFLoader}from'./lib/GLTFLoader.js';const r=new T.WebGLRenderer({alpha: true, antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.75));r.setSize(innerWidth,innerHeight);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;document.body.append(r.domElement);const s=new T.Scene();s.background=new T.Color(0xeeeeee);s.add(new T.HemisphereLight(0xffffff,0xd6cec4,2.1));for(const p of [[-3,4,-5],[4,2,3]]){const l=new T.DirectionalLight(0xffffff,.8);l.position.set(...p);s.add(l)}const c=new T.PerspectiveCamera(42,innerWidth/innerHeight,.001,100);s.add(c);const k=new T.DirectionalLight(0xfff8ee,1.35);k.position.set(.25,.3,.2);c.add(k);const o=new OrbitControls(c,r.domElement);let size=1,m;const originals=new Map();
+import * as T from 'three';import{OrbitControls}from'./lib/OrbitControls.js';import{GLTFLoader}from'./lib/GLTFLoader.js';const r=new T.WebGLRenderer({alpha: true, antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.75));r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;const viewer=document.querySelector('#gallery-viewer');viewer.append(r.domElement);const s=new T.Scene();s.background=new T.Color(0xeeeeee);s.add(new T.HemisphereLight(0xffffff,0xd6cec4,2.1));for(const p of [[-3,4,-5],[4,2,3]]){const l=new T.DirectionalLight(0xffffff,.8);l.position.set(...p);s.add(l)}const c=new T.PerspectiveCamera(42,1,.001,100);s.add(c);const k=new T.DirectionalLight(0xfff8ee,1.35);k.position.set(.25,.3,.2);c.add(k);const o=new OrbitControls(c,r.domElement);let size=1,m;const originals=new Map();
 
 const opening = {"centre": [-0.007949955621126648, 0.1513203287824682, 0.0792173529686981], "outward": [0.1707702027855999, 0.3917669358022586, 0.9040775441590583], "radius": [0.022117021381139215, 0.021847301608198495], "depth": [-0.02265646092702066, 0.007282433869399497]};
 function prepareWindowLight(opening, originals) {
@@ -563,4 +590,14 @@ document.querySelector('#status').textContent = '正在載入窗內雕塑';},und
   const direction = new T.Vector3(opening.outward[0], 0, opening.outward[2]).normalize();
   const distance = size * 1.20 / Math.min(1, c.aspect * 1.4);
   c.position.copy(direction).multiplyScalar(distance);
-  c.position.y = size * .18;c.near=Math.max(size/1000,.00001);c.far=size*100;c.updateProjectionMatrix();o.update()}let normal=false;document.querySelector('#home').onclick=home;document.querySelector('#normal').onclick=()=>{normal=!normal;windowLight?.setInspectionMode(normal)};document.querySelector('#spin').onclick=()=>{if(inWindow)home();o.autoRotate=!o.autoRotate};addEventListener('resize',()=>{c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});r.setAnimationLoop(()=>{o.update();r.render(s,c)});</script></html>
+  c.position.y = size * .18;c.near=Math.max(size/1000,.00001);c.far=size*100;c.updateProjectionMatrix();o.update()}let normal=false;document.querySelector('#home').onclick=home;document.querySelector('#normal').onclick=()=>{normal=!normal;windowLight?.setInspectionMode(normal)};document.querySelector('#spin').onclick=()=>{if(inWindow)home();o.autoRotate=!o.autoRotate};function resizeViewer() {
+  const width = viewer.clientWidth;
+  const height = viewer.clientHeight;
+  if (!width || !height) return;
+  c.aspect = width / height;
+  c.updateProjectionMatrix();
+  r.setSize(width, height, false);
+}
+resizeViewer();
+new ResizeObserver(resizeViewer).observe(viewer);
+r.setAnimationLoop(()=>{o.update();r.render(s,c)});</script></html>

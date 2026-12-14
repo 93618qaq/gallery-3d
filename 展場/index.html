@@ -53,13 +53,13 @@
   #crouch button:focus-visible{outline:3px solid #c9a85f;outline-offset:3px}
   body.inspect #crouch{display:none}
   canvas:focus-visible{outline:3px solid #c9a85f;outline-offset:-4px}
-  @media(max-width:600px){#name{top:76px;left:16px;right:16px;text-align:left;line-height:1.7}#bar{right:14px;flex-wrap:wrap}#bar button{padding:10px 14px}#hint{bottom:calc(170px + env(safe-area-inset-bottom));font-size:13px;width:max-content;max-width:82vw}#tourNote{max-width:calc(100vw - 180px);font-size:11px}}
+  @media(max-width:600px){#realNav{flex-wrap:wrap;gap:5px}#realNav button{padding-inline:11px;font-size:13px}#name{top:76px;left:16px;right:16px;text-align:left;line-height:1.7}#bar{right:14px;flex-wrap:wrap}#bar button{padding:10px 14px}#hint{bottom:calc(170px + env(safe-area-inset-bottom));font-size:13px;width:max-content;max-width:82vw}#tourNote{max-width:calc(100vw - 180px);font-size:11px}}
   @media (prefers-reduced-motion:reduce){#title span,#intro,#tag,#variant a{transition:none}}
 </style>
 <div id="load" role="status" aria-live="polite">載入展場中…（第一次要幾秒）</div>
 <div id="intro" aria-hidden="true"><div id="title"></div><div id="sub"></div></div>
 <div id="bar"><button id="back">← 回到展場</button><button id="spin">自動旋轉：關</button><button id="work-page">開啟作品互動頁</button></div>
-<nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button></nav>
+<nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button><button data-real="116" disabled>尚未結束的遊戲・載入中</button><button data-real="117" disabled>旁觀者・載入中</button></nav>
 <div id="crouch"><button id="crouchUp" type="button" aria-pressed="false" title="按住慢慢站起（快速鍵：空白鍵）">按住站起 ▲（空白鍵）</button><button id="crouchDn" type="button" aria-pressed="false" title="按住慢慢蹲下（快速鍵：C）">按住蹲下 ▼（C 鍵）</button></div>
 <div id="name" role="status" aria-live="polite"></div>
 <div id="tourNote">宋立優先展</div>
@@ -216,7 +216,12 @@ const standMat = diffuseMat({color: 0xf2f0ea, roughness: .75});
 const clayMat = new THREE.MeshStandardMaterial({color: 0xcfa98a, roughness: .7});
 const bronzeMat = new THREE.MeshStandardMaterial({color: 0x4a3b30, roughness: .45, metalness: .35});
 const stands = [];
-const PRIORITY = [{"no": 115, "name": "風穿過古城之後", "page": "風穿過古城之後", "model": "古城_web.glb", "stand": [-0.92, 0.7, -0.2], "radius": 0.38, "tilt": 0, "dir": "../風穿過古城之後/"}, {"no": 114, "name": "沒有靠岸的思念", "page": "兔子白圓柱", "model": "rabbit.glb", "stand": [0.92, 0.7, -0.2], "radius": 0.25, "tilt": 45, "dir": "../兔子白圓柱/"}];
+const PRIORITY = [
+  {"no": 115, "name": "風穿過古城之後", "page": "風穿過古城之後", "model": "古城_web.glb", "stand": [-0.92, 0.7, -0.2], "radius": 0.38, "tilt": 0, "dir": "../風穿過古城之後/"},
+  {"no": 114, "name": "沒有靠岸的思念", "page": "兔子白圓柱", "model": "rabbit.glb", "stand": [0.92, 0.7, -0.2], "radius": 0.25, "tilt": 45, "dir": "../兔子白圓柱/"},
+  {"no": 116, "name": "尚未結束的遊戲", "model": "model-web.glb", "stand": [-2.35, 0.7, -1.12], "radius": 0.24, "tilt": 0, "dir": "../尚未結束的遊戲/"},
+  {"no": 117, "name": "旁觀者", "model": "model-web.glb", "stand": [2.35, 0.7, -1.12], "radius": 0.24, "tilt": 135, "up": [-0.0774, 0.9961, -0.0411], "height": 0.3, "dir": "../旁觀者/"}
+];
 let sculptureCount = 0;
 function addBox(w, h, d, x, z, top) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), standMat); m.position.set(x, h / 2, z); scene.add(m); pickBlockers.push(m); obstacles.push({x0: x - w / 2 - .35, x1: x + w / 2 + .35, z0: z - d / 2 - .35, z1: z + d / 2 + .35}); stands.push({x, z, h, top}); shadowRects.push({x, z, w, d, pad: .22, a: .52}); }
 function addCyl(r, h, x, z, top) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), standMat); m.position.set(x, h / 2, z); scene.add(m); pickBlockers.push(m); obstacles.push({x0: x - r - .35, x1: x + r + .35, z0: z - r - .35, z1: z + r + .35}); stands.push({x, z, h, top}); shadowRects.push({x, z, w: r * 2, d: r * 2, pad: .2, a: .50}); }
@@ -698,7 +703,7 @@ mgr.onError = url => {
   assetErrors.push(url);
   const pathname = decodeURIComponent(new URL(url, location.href).pathname);
   for (const work of PRIORITY) {
-    if (!pathname.startsWith(work.dir)) continue;
+    if (!pathname.startsWith(decodeURIComponent(new URL(work.dir, location.href).pathname))) continue;
     const button = realButtons.find(b => +b.dataset.real === work.no);
     button.failed = true;
     button.textContent = work.name + '・載入失敗';
@@ -746,11 +751,18 @@ const se=new THREE.DataTexture(sd,sw,sh,THREE.RGBAFormat,THREE.FloatType);se.map
 function applyAcceptedDragonShaft(mat){if(mat.name==='Added metal shaft only'){mat.envMap=softShaftEnvironment;mat.envMapIntensity=1.2;mat.needsUpdate=true;}}
   const mount = obj => {
     const parts = [], bb = new THREE.Box3();
+    const upright = work.up ? new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(...work.up).normalize(), new THREE.Vector3(0, 1, 0)
+    ) : null;
     obj.updateMatrixWorld(true);
     obj.traverse(m => {
       if (!m.isMesh || m.name === 'liner') return; // Never insert a liner to conceal holes.
       const geo = isGLB ? m.geometry.clone().applyMatrix4(m.matrixWorld) : m.geometry;
-      if (!geo.attributes.normal) geo.computeVertexNormals(); geo.rotateY(work.tilt * Math.PI / 180); geo.computeBoundingBox(); bb.union(geo.boundingBox);
+      if (!geo.attributes.normal) geo.computeVertexNormals();
+      geo.rotateY(work.tilt * Math.PI / 180);
+      if (upright) geo.applyQuaternion(upright);
+      geo.computeBoundingBox();
+      bb.union(geo.boundingBox);
       let material = partMaterials[m.name] || mat;
       if (isGLB) { material = m.material.clone(); if (material.map) material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); }
       if (isGLB && work.no === 5 && TRUCK_AO) {   // 車底漸暗：只改顏色，不動頂點（物件座標 y 換算成離車底的公尺數）
@@ -766,7 +778,10 @@ function applyAcceptedDragonShaft(mat){if(mat.name==='Added metal shaft only'){m
       parts.push({geo, material, name: m.name});
     });
     if (bb.isEmpty()) throw new Error('作品沒有可用的網格');
-    const mw = bb.max.x - bb.min.x, mh = bb.max.y - bb.min.y, md = bb.max.z - bb.min.z, [dw, dh, dd] = work.dims ?? [mw, mh, md], sc3 = new THREE.Vector3(dw / mw, dh / mh, dd / md);
+    const mw = bb.max.x - bb.min.x, mh = bb.max.y - bb.min.y, md = bb.max.z - bb.min.z;
+    const uniform = work.height ? work.height / mh : 1;
+    const [dw, dh, dd] = work.dims ?? [mw * uniform, mh * uniform, md * uniform];
+    const sc3 = new THREE.Vector3(dw / mw, dh / mh, dd / md);
     const f = faces[0], x = f.px + f.tx * work.s, z = f.pz + f.tz * work.s, nrm = new THREE.Vector3(f.nx, 0, f.nz);
     const g = new THREE.Group();
     parts.forEach(({geo, material, name}) => { const m = new THREE.Mesh(geo, material); m.name = name; m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); g.add(m); m.userData.hero = g; pickables.push(m); });

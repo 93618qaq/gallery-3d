@@ -134,9 +134,9 @@
     },
     {
       "path": "展場/index.html",
-      "bytes": 1378303,
-      "sha256": "4f8b6b60faa5123213d52be6276312c3da5b5c0453f25f2231ea471c871a3403",
-      "source_sha256": "4f8b6b60faa5123213d52be6276312c3da5b5c0453f25f2231ea471c871a3403"
+      "bytes": 1379279,
+      "sha256": "8beb663c8b7010f48753cc649c61633bb60f4885994f37108d4093832597ee1e",
+      "source_sha256": "8beb663c8b7010f48753cc649c61633bb60f4885994f37108d4093832597ee1e"
     },
     {
       "path": "大釋迦/大釋迦_web.glb",
@@ -229,5 +229,5 @@
       "sha256": "25709e7f86f097d09937acf9d9c39bc4f7e57155c6b5db408918d0bb299be606"
     }
   ],
-  "total_bytes": 484958643
+  "total_bytes": 484959619
 }

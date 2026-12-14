@@ -4,7 +4,15 @@
 </style>
 <header><div><small>松風閣畫廊 · 細看作品</small><h1>交響樂曲</h1><p>轉一轉，細看刻紋與釉色。</p></div><a id="back" href="../展場/index.html?intro=0">← 返回展場</a></header>
 <div id="status" role="status" aria-live="polite">交響樂曲 載入中…</div>
-<footer><nav aria-label="作品檢視操作"><button id="front" disabled>回正面</button><button id="rear" disabled>看背面</button><button id="closer" disabled>＋ 放大</button><button id="farther" disabled>－ 縮小</button><button id="spin" disabled aria-pressed="false">自動旋轉：關</button></nav><p class="help">電腦：拖曳旋轉・滾輪縮放・視角不開放底部<br>手機：單指旋轉・雙指縮放・視角不開放底部</p></footer>
+<footer><nav aria-label="作品檢視操作"><button id="front" disabled>回正面</button><button id="rear" disabled>看背面</button><button id="closer" disabled>＋ 放大</button><button id="farther" disabled>－ 縮小</button><button id="spin" disabled aria-pressed="false">自動旋轉：關</button></nav><p class="help">電腦：拖曳旋轉・滾輪縮放・視角不開放底部<br>手機：單指旋轉・雙指縮放・視角不開放底部</p><!-- artwork-notice:start --><style>
+.artwork-notice{box-sizing:border-box;width:max-content;max-width:min(100%,46rem);margin:6px auto 0;padding:7px 12px;border:1px solid #d6c8b4;border-radius:8px;background:#fffaf2;color:#332b22;text-align:center;pointer-events:none;overflow-wrap:anywhere}
+.artwork-notice p{margin:0;color:inherit;font:400 13px/1.45 system-ui,"PingFang TC",sans-serif}
+.artwork-notice p+p{margin-top:2px;font-weight:600}
+.artwork-notice--flex{flex:0 0 100%;order:2}
+.artwork-notice--dock{position:fixed;z-index:2;inset:auto 12px max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+.artwork-notice--dock+#status{bottom:calc(94px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+.shot .artwork-notice{display:none}
+</style><aside class="artwork-notice artwork-notice--inline" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到松竹門市現場免費參觀。</p></aside><!-- artwork-notice:end --></footer>
 <script type="importmap">{"imports":{"three":"../展場/lib/three.module.js","three/addons/":"../展場/lib/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three';

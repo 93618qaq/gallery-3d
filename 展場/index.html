@@ -56,13 +56,34 @@
   @media(max-width:600px){#realNav{flex-wrap:wrap;gap:5px}#realNav button{padding-inline:11px;font-size:13px}#name{top:76px;left:16px;right:16px;text-align:left;line-height:1.7}#bar{right:14px;flex-wrap:wrap}#bar button{padding:10px 14px}#hint{bottom:calc(170px + env(safe-area-inset-bottom));font-size:13px;width:max-content;max-width:82vw}#tourNote{max-width:calc(100vw - 180px);font-size:11px}}
   @media (prefers-reduced-motion:reduce){#title span,#intro,#tag,#variant a{transition:none}}
 </style>
+<style id="exhibition-reserved-layout">
+html, body { height: auto; overflow: visible; touch-action: auto; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+#exhibition-viewer { position: relative; flex: 1 0 14rem; min-width: 0; overflow: hidden; isolation: isolate; }
+#exhibition-viewer > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#exhibition-viewer > :is(#load,#intro,#bar,#realNav,#crouch,#name,#tourNote,#tag,#hint,#joy,#ring,#vig) {
+  position: absolute;
+}
+#exhibition-visit { box-sizing: border-box; flex: none; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); }
+#exhibition-visit .artwork-notice--exhibition {
+  position: static; inset: auto; transform: none; max-width: min(100%,46rem); margin: 0 auto;
+}
+</style>
+<main id="exhibition-viewer" aria-label="3D 展場">
 <div id="load" role="status" aria-live="polite">載入展場中…（第一次要幾秒）</div>
 <div id="intro" aria-hidden="true"><div id="title"></div><div id="sub"></div></div>
 <div id="bar"><button id="back">← 回到展場</button><button id="spin">自動旋轉：關</button><button id="work-page">開啟作品互動頁</button></div>
 <nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button><button data-real="116" disabled>尚未結束的遊戲・載入中</button><button data-real="117" disabled>旁觀者・載入中</button></nav>
 <div id="crouch"><button id="crouchUp" type="button" aria-pressed="false" title="按住慢慢站起（快速鍵：空白鍵）">按住站起 ▲（空白鍵）</button><button id="crouchDn" type="button" aria-pressed="false" title="按住慢慢蹲下（快速鍵：C）">按住蹲下 ▼（C 鍵）</button></div>
 <div id="name" role="status" aria-live="polite"></div>
-<div id="tourNote">宋立優先展</div><!-- artwork-notice:start --><style>
+<div id="tourNote">宋立優先展</div>
+<div id="tag" aria-hidden="true"></div>
+<div id="hint">拖曳看四周　WASD／方向鍵走路　按住 C 蹲下、按住空白鍵站起　點作品開啟作品頁　按任一鍵略過開場</div>
+<div id="joy" role="group" aria-label="移動搖桿；也可用方向鍵或 WASD 移動"><div id="knob" aria-hidden="true"></div></div>
+<div id="ring" aria-hidden="true"></div>
+<div id="vig" aria-hidden="true"></div>
+</main>
+<footer id="exhibition-visit"><!-- artwork-notice:start --><style>
 .artwork-notice{box-sizing:border-box;width:max-content;max-width:min(100%,46rem);margin:6px auto 0;padding:7px 12px;border:1px solid #d6c8b4;border-radius:8px;background:#fffaf2;color:#332b22;text-align:center;pointer-events:none;overflow-wrap:anywhere}
 .artwork-notice p{margin:0;color:inherit;font:400 13px/1.45 system-ui,"PingFang TC",sans-serif}
 .artwork-notice p+p{margin-top:2px;font-weight:600}
@@ -74,12 +95,7 @@
 .artwork-notice--exhibition{position:fixed;z-index:17;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);margin:0}
 body.inspect .artwork-notice--exhibition{top:calc(95px + env(safe-area-inset-top))}
 @media(max-width:600px){.artwork-notice--exhibition{top:calc(123px + env(safe-area-inset-top))}body.inspect .artwork-notice--exhibition{top:calc(153px + env(safe-area-inset-top))}}
-</style><aside class="artwork-notice artwork-notice--exhibition" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end -->
-<div id="tag" aria-hidden="true"></div>
-<div id="hint">拖曳看四周　WASD／方向鍵走路　按住 C 蹲下、按住空白鍵站起　點作品開啟作品頁　按任一鍵略過開場</div>
-<div id="joy" role="group" aria-label="移動搖桿；也可用方向鍵或 WASD 移動"><div id="knob" aria-hidden="true"></div></div>
-<div id="ring" aria-hidden="true"></div>
-<div id="vig" aria-hidden="true"></div>
+</style><aside class="artwork-notice artwork-notice--exhibition" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end --></footer>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
 <script type="module">
@@ -177,10 +193,11 @@ let idleRatio = +Q.get('pr') || Math.min(devicePixelRatio, TOUCH ? 1.5 : 1.75); 
 const MOVE_RATIO = +Q.get('mr') || (TOUCH ? 1 : 1.25);
 renderer.setPixelRatio(idleRatio);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +Q.get('exp') || 1.2; renderer.outputColorSpace = THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+const viewer = document.getElementById('exhibition-viewer');
+viewer.prepend(renderer.domElement);
 const canvas = renderer.domElement;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf1efea);
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 40); camera.rotation.order = 'YXZ'; scene.add(camera);
+const camera = new THREE.PerspectiveCamera(68, viewer.clientWidth / viewer.clientHeight, 0.05, 40); camera.rotation.order = 'YXZ'; scene.add(camera);
 
 // ---------- 廳體 ----------
 const floorMat = new THREE.MeshStandardMaterial({map: woodTexture([W / 2.4, D / 2.4]), roughness: V === 3 ? .26 : .42});
@@ -866,7 +883,7 @@ addEventListener('keydown', e => {
   if (e.target instanceof Element && e.target.closest('button,a')) return;
   if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   keys[e.code] = true; if (e.code === 'Escape') leaveInspect();
-  if (e.code === 'Enter' && state === 'walk' && !(e.target instanceof Element && e.target.closest('button,a'))) { const h = hovered || pickAt(innerWidth / 2, innerHeight / 2); if (h) activateArtwork(h); }
+  if (e.code === 'Enter' && state === 'walk' && !(e.target instanceof Element && e.target.closest('button,a'))) { const h = hovered || pickAt(viewer.clientWidth / 2, viewer.clientHeight / 2); if (h) activateArtwork(h); }
   skipIntro();
 });
 addEventListener('keyup', e => keys[e.code] = false);
@@ -876,14 +893,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) clear
 canvas.addEventListener('pointerdown', e => { skipIntro(); if (state !== 'walk') return; drag = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, sp: 0}; canvas.setPointerCapture(e.pointerId); setCursor(); });
 let mx = -1, my = -1;
 canvas.addEventListener('pointermove', e => {
-  mx = e.clientX; my = e.clientY;
+  const rect = viewer.getBoundingClientRect();
+  mx = e.clientX - rect.left; my = e.clientY - rect.top;
   if (!drag || e.pointerId !== drag.id || state !== 'walk') return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if (!dx && !dy) return;
   let k = .0042;   // 舊：每像素固定 .0042 弧度（約為「抓住畫面」1:1 的 2.4 倍），慢轉會一格一格跳
   if (!SENS_OLD) {   // 新：底＝畫面中央「抓住畫面」1:1（畫面高度的一半 ÷ tan(半個視野角)）按短邊換算；再依拖動速度加成：慢＝細轉不跳格、甩＝快轉身
     const dtms = Math.max(1, e.timeStamp - drag.t); drag.sp += (Math.hypot(dx, dy) / dtms - drag.sp) * .35;
-    k = 2 * Math.tan(VFOV / 2) / Math.min(innerWidth, innerHeight) * SENS_MUL * (1 + Math.min(2, drag.sp * .6));
+    k = 2 * Math.tan(VFOV / 2) / Math.min(viewer.clientWidth, viewer.clientHeight) * SENS_MUL * (1 + Math.min(2, drag.sp * .6));
   }
   drag.t = e.timeStamp;
   yawT -= dx * k; pitchT = Math.max(-1.2, Math.min(1.2, pitchT - dy * k));
@@ -892,7 +910,11 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerup', e => {
   if (!drag || e.pointerId !== drag.id) return;
   const moved = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); drag = null; setCursor();
-  if (moved < 6 && state === 'walk') { const h = pickAt(e.clientX, e.clientY); if (h) activateArtwork(h); }
+  if (moved < 6 && state === 'walk') {
+    const rect = viewer.getBoundingClientRect();
+    const h = pickAt(e.clientX - rect.left, e.clientY - rect.top);
+    if (h) activateArtwork(h);
+  }
 });
 canvas.addEventListener('pointercancel', () => { drag = null; setCursor(); }); canvas.addEventListener('lostpointercapture', () => { drag = null; setCursor(); });
 canvas.addEventListener('pointerleave', () => { mx = -1; });
@@ -901,7 +923,7 @@ const ray = new THREE.Raycaster(), pickPointer = new THREE.Vector2(), pickBox = 
 const pickBounds = new WeakMap();
 function localBounds(g) { let b = pickBounds.get(g); if (!b) { b = new THREE.Box3(); for (const m of g.children) if (m.isMesh) { m.updateMatrix(); m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrix)); } pickBounds.set(g, b); } return b; }
 function pickAt(cx, cy) {
-  pickPointer.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(pickPointer, camera);
+  pickPointer.set(cx / viewer.clientWidth * 2 - 1, -(cy / viewer.clientHeight) * 2 + 1); ray.setFromCamera(pickPointer, camera);
   let nearest = null, distance = 9;
   for (const g of heroGroups) { if (!g.visible || noInspect(g)) continue; pickBox.copy(localBounds(g)).applyMatrix4(g.matrixWorld); if (!ray.ray.intersectBox(pickBox, pickPoint)) continue; const d = pickPoint.distanceTo(camera.position); if (d < distance) { nearest = g; distance = d; } }
   if (!nearest) return null;
@@ -917,7 +939,7 @@ if (V === 3 && !TOUCH && !REDUCE) ringEl.style.display = 'block';
 let nextPick = 0, rx = 0, ry = 0;
 function updateHover(now) {
   if (now < nextPick) return; nextPick = now + 50;
-  const h = state === 'walk' && !drag && (mx >= 0 || TOUCH) ? pickAt(TOUCH ? innerWidth / 2 : mx, TOUCH ? innerHeight / 2 : my) : null;
+  const h = state === 'walk' && !drag && (mx >= 0 || TOUCH) ? pickAt(TOUCH ? viewer.clientWidth / 2 : mx, TOUCH ? viewer.clientHeight / 2 : my) : null;
   if (h !== hovered) { hovered = h; if (CURSOR_GRAB) setCursor(); else canvas.style.cursor = h ? 'pointer' : 'grab'; ringEl.classList.toggle('hot', !!h); }
   if (h) { tagEl.textContent = h.userData.real ? `真作品・${h.userData.name}` : h.userData.name; tagEl.classList.add('on'); } else tagEl.classList.remove('on');
 }
@@ -1038,12 +1060,12 @@ function walk(dt) {
 }
 let last = performance.now(), fpsAcc = 0, fpsN = 0, lastMoveT = 0, slowFrames = 0;
 const lastCamP = new THREE.Vector3(1e9, 0, 0), lastCamQ = new THREE.Quaternion();
-const fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:fixed;left:14px;bottom:14px;font:12px monospace;opacity:.7;display:none;z-index:25'; document.body.appendChild(fpsEl); if (Q.get('fps')) fpsEl.style.display = 'block';
+const fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:14px;bottom:14px;font:12px monospace;opacity:.7;display:none;z-index:25'; viewer.append(fpsEl); if (Q.get('fps')) fpsEl.style.display = 'block';
 let introTime = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (canvas.width !== Math.floor(innerWidth * renderer.getPixelRatio()) || canvas.height !== Math.floor(innerHeight * renderer.getPixelRatio())) onResize();
+  if (canvas.width !== Math.floor(viewer.clientWidth * renderer.getPixelRatio()) || canvas.height !== Math.floor(viewer.clientHeight * renderer.getPixelRatio())) onResize();
   // Awwwards Motion: critically damped artwork flight, integrated in small steps.
   for (const g of heroGroups) { const u = g.userData; if (Math.abs(u.target - u.fp) > .00005 || Math.abs(u.fv || 0) > .00005) {
     if (REDUCE) { u.fp = u.target; u.fv = 0; } else { const steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps; u.fv ||= 0; for (let i = 0; i < steps; i++) { u.fv += (100 * (u.target - u.fp) - 20 * u.fv) * h; u.fp += u.fv * h; } if (Math.abs(u.target - u.fp) < .00005 && Math.abs(u.fv) < .00005) { u.fp = u.target; u.fv = 0; } }
@@ -1061,7 +1083,7 @@ function frame(now) {
   updateHover(now); updateFocus(dt);
   if (dust) { const a = dust.geometry.attributes.position; for (let i = 0; i < a.count; i++) { a.array[i * 3 + 1] += dt * .018 * (1 + (i % 5) * .3); a.array[i * 3] += Math.sin(now * .0003 + i) * dt * .01; if (a.array[i * 3 + 1] > H - .1) a.array[i * 3 + 1] = .3; } a.needsUpdate = true; }
   if (V === 3 && !TOUCH && !REDUCE && mx >= 0) { rx += (mx - rx) * Math.min(1, dt * 14); ry += (my - ry) * Math.min(1, dt * 14); ringEl.style.transform = `translate(${rx}px,${ry}px)`; }
-  if (tagEl.classList.contains('on')) { if (V === 1) { tagEl.style.transform = `translate(${innerWidth / 2 - tagEl.offsetWidth / 2}px,${innerHeight - 90}px)`; } else { const x = TOUCH ? innerWidth / 2 : mx, y = TOUCH ? innerHeight / 2 : my; tagEl.style.transform = `translate(${Math.max(8, Math.min(x + 18, innerWidth - tagEl.offsetWidth - 8))}px,${Math.min(y + 18, innerHeight - tagEl.offsetHeight - 8)}px)`; } }
+  if (tagEl.classList.contains('on')) { if (V === 1) { tagEl.style.transform = `translate(${viewer.clientWidth / 2 - tagEl.offsetWidth / 2}px,${viewer.clientHeight - 90}px)`; } else { const x = TOUCH ? viewer.clientWidth / 2 : mx, y = TOUCH ? viewer.clientHeight / 2 : my; tagEl.style.transform = `translate(${Math.max(8, Math.min(x + 18, viewer.clientWidth - tagEl.offsetWidth - 8))}px,${Math.min(y + 18, viewer.clientHeight - tagEl.offsetHeight - 8)}px)`; } }
   // 動的時候降解析度、停下來再恢復；若停下來也跑不到約 40 格，就永久降一檔（慢的電腦／手機自動變輕）
   // 視角手感：只有「位置在動」（走路、蹲站、飛向作品）才降畫質；單純轉視角不降，免得拖一下就糊→清跳動（?lowres=1 回舊行為）。轉視角時也照常量幀時間，慢的機器仍會被「偏慢降一檔」保護
   const posMoved = camera.position.distanceToSquared(lastCamP) > 1e-9, rotMoved = camera.quaternion.angleTo(lastCamQ) > 1e-5;
@@ -1072,8 +1094,8 @@ function frame(now) {
   renderer.render(scene, camera);
   fpsAcc += dt; fpsN++; if (fpsAcc > .5) { fpsEl.textContent = `${Math.round(fpsN / fpsAcc)} fps  tris ${(renderer.info.render.triangles / 1000) | 0}k  calls ${renderer.info.render.calls}`; fpsAcc = fpsN = 0; }
 }
-function onResize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-addEventListener('resize', onResize); onResize();
+function onResize() { renderer.setSize(viewer.clientWidth, viewer.clientHeight, false); camera.aspect = viewer.clientWidth / viewer.clientHeight; camera.updateProjectionMatrix(); }
+new ResizeObserver(onResize).observe(viewer); onResize();
 // 預熱（番薯 11/16 15:51「拖滑鼠轉視角會有點掉幀」）：量到重新載入後「第一次」拖視角會卡約 0.5 秒（3 次裡 3 次 490～545 毫秒）——各處的貼圖與模型要到第一次被看見才上傳顯卡。
 // 載入畫面還蓋著的時候，先把整個展場（關掉視錐裁切）畫一次，讓它們提早上傳；實測預熱後第一次拖視角最慢一幀 28～56 毫秒。?warm=0 關閉（舊行為）。
 // 真作品（雕像、小貨車）的貼圖最大，所以載入畫面要等真作品都載完（最多等 8 秒）再預熱，預熱完才收起載入畫面；不然預熱要分兩次，第二次會在開始玩之後才凍住 1 秒多。

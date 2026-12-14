@@ -76,7 +76,7 @@ body.inspect .artwork-notice--exhibition{top:calc(95px + env(safe-area-inset-top
 @media(max-width:600px){.artwork-notice--exhibition{top:calc(123px + env(safe-area-inset-top))}body.inspect .artwork-notice--exhibition{top:calc(153px + env(safe-area-inset-top))}}
 </style><aside class="artwork-notice artwork-notice--exhibition" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end -->
 <div id="tag" aria-hidden="true"></div>
-<div id="hint">拖曳看四周　WASD／方向鍵走路　按住 C 蹲下、按住空白鍵站起　點作品近看　按任一鍵略過開場</div>
+<div id="hint">拖曳看四周　WASD／方向鍵走路　按住 C 蹲下、按住空白鍵站起　點作品開啟作品頁　按任一鍵略過開場</div>
 <div id="joy" role="group" aria-label="移動搖桿；也可用方向鍵或 WASD 移動"><div id="knob" aria-hidden="true"></div></div>
 <div id="ring" aria-hidden="true"></div>
 <div id="vig" aria-hidden="true"></div>
@@ -392,7 +392,7 @@ const artTex = Array.from({length: 12}, (_, i) => artTexture(i));
 const heroGroups = [], pickables = [];
 const realButtons = [...document.querySelectorAll('#realNav button')];
 const noInspect = g => !!g.userData.real && g.userData.n === 5;   // 小貨車維持不近看；劍龍改走限制底部視角的獨立頁。
-for (const b of realButtons) b.onclick = () => { if (b.work && state === 'walk') enterInspect(b.work); };
+for (const b of realButtons) b.onclick = () => { if (b.work && state === 'walk') activateArtwork(b.work); };
 let workCount = 0;
 const ROWS = [{y: 1.62, hmax: .65, off: 0}, {y: .86, hmax: .4, off: 100}];   // 上下兩排（上排大件、下排小件），為了放進一百多件
 // 本機試看先隱藏其他掛牆作品。
@@ -707,7 +707,7 @@ if (V >= 2 && !REDUCE) {
 // ---------- 真作品（雕件、作品2）：沿用展場主檔的載入方式 ----------
 const mgr = new THREE.LoadingManager();
 const hintEl = document.getElementById('hint');
-const hintText = TOUCH ? '左下搖桿走路・空白處拖曳看四周・點作品細看・右下按鈕按住蹲下／按住站起' : hintEl.textContent;
+const hintText = TOUCH ? '左下搖桿走路・空白處拖曳看四周・點作品開啟作品頁・右下按鈕按住蹲下／按住站起' : hintEl.textContent;
 hintEl.textContent = '真作品載入中…（展場可以先逛）';
 let loaded = false;
 const assetErrors = [];
@@ -866,7 +866,7 @@ addEventListener('keydown', e => {
   if (e.target instanceof Element && e.target.closest('button,a')) return;
   if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   keys[e.code] = true; if (e.code === 'Escape') leaveInspect();
-  if (e.code === 'Enter' && state === 'walk' && !(e.target instanceof Element && e.target.closest('button,a'))) { const h = hovered || pickAt(innerWidth / 2, innerHeight / 2); if (h) enterInspect(h); }
+  if (e.code === 'Enter' && state === 'walk' && !(e.target instanceof Element && e.target.closest('button,a'))) { const h = hovered || pickAt(innerWidth / 2, innerHeight / 2); if (h) activateArtwork(h); }
   skipIntro();
 });
 addEventListener('keyup', e => keys[e.code] = false);
@@ -892,7 +892,7 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerup', e => {
   if (!drag || e.pointerId !== drag.id) return;
   const moved = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); drag = null; setCursor();
-  if (moved < 6 && state === 'walk') { const h = pickAt(e.clientX, e.clientY); if (h) enterInspect(h); }
+  if (moved < 6 && state === 'walk') { const h = pickAt(e.clientX, e.clientY); if (h) activateArtwork(h); }
 });
 canvas.addEventListener('pointercancel', () => { drag = null; setCursor(); }); canvas.addEventListener('lostpointercapture', () => { drag = null; setCursor(); });
 canvas.addEventListener('pointerleave', () => { mx = -1; });
@@ -929,6 +929,12 @@ const barEl = document.getElementById('bar'), nameEl = document.getElementById('
 let tw = null, saved = null, inspecting = null;
 const ease = V === 1 ? (t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) : easeOutBack;   // 風格 2、3：到位時有一點彈性
 function startTween(toPos, toQuat, dur, done) { if (REDUCE) { camera.position.copy(toPos); camera.quaternion.copy(toQuat); done(); return; } tw = {t: 0, dur, p0: camera.position.clone(), q0: camera.quaternion.clone(), p1: toPos, q1: toQuat, done}; }
+function activateArtwork(g) {
+  const work = g.userData.real && PRIORITY.find(item => item.no === g.userData.n);
+  if (!work) { enterInspect(g); return; }
+  clearInput();
+  window.open(work.dir + 'index.html', '_blank', 'noopener');
+}
 function enterInspect(g) {
   if (state !== 'walk' || noInspect(g)) return;
   if (g.userData.real && g.userData.n === 14) { clearInput(); window.open('../兔子/兔子.html?from=gallery&v=564e26aad3caed37', '_blank', 'noopener'); return; }
@@ -964,7 +970,7 @@ function leaveInspect() {
   inspectLight.intensity = 0;
 }
 const backButton = document.getElementById('back'); backButton.onclick = leaveInspect;
-canvas.tabIndex = 0; canvas.setAttribute('role','img'); canvas.setAttribute('aria-label','3D 展場；WASD 或方向鍵移動，Enter 近看中央作品，Escape 返回');
+canvas.tabIndex = 0; canvas.setAttribute('role','img'); canvas.setAttribute('aria-label','3D 展場；WASD 或方向鍵移動，Enter 開啟中央作品頁，Escape 返回');
 if (Q.has('inspect')) {   // ?inspect=3 開雕件、?inspect=4 開作品2（診斷／截圖用，與舊版網址相容）
   const wait = setInterval(() => { const g = heroGroups.find(h => h.userData.real && h.userData.n === +Q.get('inspect')); if (window.__ready && g && state === 'walk') { clearInterval(wait); enterInspect(g); } }, 200);
 }

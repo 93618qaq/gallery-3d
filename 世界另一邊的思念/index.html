@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="宋立《世界另一邊的思念》的 3D 作品頁。">
+<title>世界另一邊的思念｜宋立｜松風閣畫廊</title>
+<link rel="stylesheet" href="./viewer.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
+<style id="sculpture-viewer-layout">
+html { height: auto; overflow: visible; }
+body {
+  display: flex; flex-direction: column;
+  height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible;
+}
+body > header {
+  box-sizing: border-box; position: relative; inset: auto; flex: none;
+  margin: 0; padding: max(12px, env(safe-area-inset-top)) clamp(12px, 4vw, 48px) 4px;
+}
+#sculpture-viewer { position: relative; min-width: 0; flex: 1 0 16rem; overflow: hidden; }
+#sculpture-viewer > canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+}
+#sculpture-controls {
+  box-sizing: border-box; flex: none; min-width: 0;
+  padding: 6px 10px max(12px, env(safe-area-inset-bottom)); text-align: center;
+}
+#sculpture-controls > :is(nav,footer,.panel,.toolbar,.gallery-tray) {
+  position: static; inset: auto; transform: none; margin: 0 auto;
+}
+#sculpture-controls > :is(nav,.panel) {
+  display: flex; flex-wrap: wrap; justify-content: center; padding: 3px 0;
+}
+#sculpture-controls > .panel #status { order: -1; }
+#sculpture-controls > #status {
+  position: static; inset: auto; margin: 4px auto;
+  width: fit-content; max-width: 100%; padding: 4px 9px; font-size: 13px;
+}
+#sculpture-controls .artwork-notice {
+  position: static; inset: auto; flex-basis: 100%;
+  max-width: min(100%, 46rem); margin-inline: auto;
+}
+#sculpture-controls .artwork-notice[hidden],
+#sculpture-controls #status[hidden],
+body.shot #sculpture-controls { display: none; }
+#sculpture-controls #gallery-overview {
+  min-width: 0; background: #f6e9d8; color: #30241c; border: 1px solid #fff9ee;
+  border-radius: 999px; padding-inline: 12px;
+}
+</style>
+<style>
+@media (max-width: 500px) {
+  .toolbar nav:has(#doorBtn:not([hidden])) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .toolbar nav button { padding-inline: 6px; }
+}
+</style>
+</head>
+<body>
+<header><div><h1>世界另一邊的思念</h1><p class="artist">宋立</p></div></header>
+<main id="sculpture-viewer" aria-label="3D 作品"></main>
+<div id="sculpture-controls"><div class="toolbar">
+<nav aria-label="作品操作">
+<button id="overview" type="button" aria-pressed="false" disabled>看全景</button>
+<button type="button" data-v="home">回正面</button>
+<button type="button" data-v="back">看背面</button>
+<button type="button" data-v="fridge">看冰箱</button>
+<button type="button" id="doorBtn" hidden>打開冰箱</button>
+<button type="button" id="lampBtn" hidden>關燈</button>
+</nav>
+<p id="msg" role="status">作品載入中…</p>
+<!-- artwork-notice:start --><style>
+.artwork-notice{box-sizing:border-box;width:max-content;max-width:min(100%,46rem);margin:6px auto 0;padding:7px 12px;border:1px solid #d6c8b4;border-radius:8px;background:#fffaf2;color:#332b22;text-align:center;pointer-events:none;overflow-wrap:anywhere}
+.artwork-notice p{margin:0;color:inherit;font:400 13px/1.45 system-ui,"PingFang TC",sans-serif}
+.artwork-notice p+p{margin-top:2px;font-weight:600}
+.artwork-notice--flex{flex:0 0 100%;order:2}
+.artwork-notice--dock{position:fixed;z-index:2;inset:auto 12px max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+.artwork-notice--dock+#status{bottom:calc(94px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+.shot .artwork-notice{display:none}
+.artwork-notice .artwork-notice-map{display:inline;pointer-events:auto;color:#1e5a4c;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}.artwork-notice .artwork-notice-map:focus-visible{outline:2px solid #1e5a4c;outline-offset:2px}</style><aside class="artwork-notice artwork-notice--inline" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end -->
+</div></div>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {addPedestal, installOverview} from './viewer.js';
+
+let overview;
+const viewer = document.querySelector('#sculpture-viewer');
+const renderer = new T.WebGLRenderer({antialias: true, alpha: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = T.SRGBColorSpace;
+viewer.append(renderer.domElement);
+const scene = new T.Scene();
+
+scene.add(new T.HemisphereLight(0xffffff, 0x9a9690, 2.64));
+const key = new T.DirectionalLight(0xffffff, 1.98); key.position.set(1.5, 3, 2.5); scene.add(key);
+const fill = new T.DirectionalLight(0xfff2e0, .79); fill.position.set(-2, 1.5, -1); scene.add(fill);
+const {bounds: stageBounds, plinth} = addPedestal(scene, {top: new T.Vector3(), radius: .20});
+const camera = new T.PerspectiveCamera(35, 1, .005, 30);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false; controls.enableDamping = true;
+controls.minDistance = .12; controls.maxDistance = 3;
+controls.maxPolarAngle = Math.PI / 2 - .04;
+
+let openView = null;
+let ready = false, doorTarget = 0, doorNow = 0, doorSet = () => {}, lampSet = () => {};
+const level = new T.Group(); scene.add(level);
+(async () => {
+  const root = (await new GLTFLoader().loadAsync('./model-web.glb')).scene;
+  root.updateMatrixWorld(true);
+  const legs = root.getObjectByName('legfill');            // 補接的椅腳：置中時不算它
+  if (legs) legs.removeFromParent();
+  const box = new T.Box3().setFromObject(root, true), c = box.getCenter(new T.Vector3());
+  root.position.set(-c.x, -box.min.y, -c.z);             // 只置中貼地，不改比例（高 36 公分）
+  level.add(root);
+  if (legs) {
+    legs.position.add(root.position);                    // 跟著主體一起置中貼地（漏了會高 4.5 公釐）
+    level.add(legs);
+    const [ta, tb, tc] = [-0.00764, -0.0190, -0.01246];  // 桌面平面 y = a + b·x + c·z（影片量到的四腳觸地點）
+    level.quaternion.setFromUnitVectors(new T.Vector3(-tb, 1, -tc).normalize(), new T.Vector3(0, 1, 0));   // 扶正
+    level.position.copy(new T.Vector3(0, ta, 0).applyQuaternion(level.quaternion).negate());
+  }
+  level.updateMatrixWorld(true);
+  window.__dbg.root = root; window.__dbg.level = level.matrixWorld;
+  await loadFridge(root);
+  const modelBounds = new T.Box3().setFromObject(level, true);
+  const fitBounds = () => stageBounds.clone().union(modelBounds);
+  overview = installOverview(camera, controls, fitBounds, () => look(...VIEWS.home));
+  look(...VIEWS.home);
+  document.getElementById('msg').style.display = 'none';
+  ready = true;
+})().catch(e => { document.getElementById('msg').textContent = '載入失敗：' + e; });
+
+// ── 冰箱：門繞量到的直立轉軸打開；裡面與門內側貼手機拍到的照片（開燈、關燈各一套） ──
+async function loadFridge(root) {
+  const D = await (await fetch('./fridge.json')).json();
+  let bodyMat; root.traverse(o => { if (o.isMesh && !bodyMat) bodyMat = o.material; });
+  const geo = d => { const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(d.position, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(d.uv, 2));
+    if (d.index) g.setIndex(d.index);
+    if (d.normal) g.setAttribute('normal', new T.Float32BufferAttribute(d.normal, 3)); else g.computeVertexNormals(); return g; };
+  const tl = new T.TextureLoader();
+  const load = async url => { const t = await tl.loadAsync(url); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+  const [on, off] = await Promise.all([load('./fridge_on.jpg'), load('./fridge_off.jpg')]);
+  const inMat = new T.MeshBasicMaterial({map: on, side: T.DoubleSide});     // 照片本身就帶光影，不再打燈
+  const fixMat = new T.MeshBasicMaterial({map: on, side: T.DoubleSide});    // 框面、門內側：不跟著內燈換
+  const add = (d, m, parent = level) => { const o = new T.Mesh(geo(d), m); parent.add(o); return o; };
+  const shellMat = bodyMat.clone(); shellMat.side = T.DoubleSide;           // 門與切邊是薄殼：兩面都畫，邊緣才不會透空
+  const inside = add(D.inside, inMat), rim = add(D.rim, fixMat), crumb = add(D.crumb, bodyMat), edge = add(D.edge, shellMat);
+  const hinge = new T.Group(), P = new T.Vector3(...D.hinge.pivot), A = new T.Vector3(...D.hinge.axis).normalize();
+  const door = add(D.door, shellMat, hinge), back = add(D.doorBack, fixMat, hinge);
+  const cut = add(D.doorCut, shellMat, hinge);
+  for (const [n, m] of Object.entries({inside, rim, crumb, edge, door, back, cut})) m.name = n;
+  cut.position.copy(P).negate();
+  const hingeTex = await load('./hinge.jpg'), hingeMat = new T.MeshBasicMaterial({map: hingeTex, side: T.DoubleSide});   // 鉸鏈中段：影片實拍
+  const flapBody = add(D.hingeBody, hingeMat), flapDoor = add(D.hingeDoor, hingeMat, hinge), pin = flapBody;
+  flapBody.name = 'hingeBody'; flapDoor.name = 'hingeDoor';
+  const plate = add(D.plate, new T.MeshBasicMaterial({color: 0x1b1a18, side: T.DoubleSide}));   // 鉸鏈背後的黑鐵片
+  flapDoor.position.copy(P).negate();
+  door.position.copy(P).negate(); back.position.copy(P).negate(); hinge.position.copy(P); level.add(hinge);
+  doorSet = k => { doorNow = k; const open = k > 0.02; inside.visible = rim.visible = edge.visible = back.visible = cut.visible = plate.visible = pin.visible = flapBody.visible = flapDoor.visible = open; crumb.visible = !open;
+    hinge.quaternion.setFromAxisAngle(A, T.MathUtils.degToRad(D.hinge.open * k)); };
+  lampSet = on_ => { inMat.map = on_ ? on : off; };
+  window.__dbg.doorBack = back;                                            // 給檢查用：門內側那片
+  // 門打開時整組（箱子＋門）有多大：手機直式畫面窄，鏡頭距離照螢幕比例算，門才不會跑出畫面
+  doorSet(1); level.updateMatrixWorld(true);
+  const span = new T.Box3().setFromObject(inside, true).union(new T.Box3().setFromObject(hinge, true));
+  openView = () => { const s = span.getSize(new T.Vector3()), mid = span.getCenter(new T.Vector3()), h = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+    return [mid.toArray(), -12, 10, Math.max(.42, Math.max(s.y / 2 / h, s.x / 2 / (h * camera.aspect)) * 1.18 + s.z / 2)]; };
+  doorSet(0);
+  const doorBtn = document.getElementById('doorBtn'), lampBtn = document.getElementById('lampBtn');
+  doorBtn.hidden = lampBtn.hidden = false;
+  doorBtn.onclick = () => { doorTarget = 1 - doorTarget; doorBtn.textContent = doorTarget ? '關上冰箱' : '打開冰箱'; if (doorTarget) { overview?.clear(); look(...openView()); } };
+  let lamp = true; lampBtn.onclick = () => { lamp = !lamp; lampSet(lamp); lampBtn.textContent = lamp ? '關燈' : '開燈'; };
+}
+
+function look(t, az, el, d) {
+  const a = T.MathUtils.degToRad(az), e = T.MathUtils.degToRad(el);
+  const vFov = T.MathUtils.degToRad(camera.fov / 2);
+  if (t === VIEWS.home[0] || t === VIEWS.back[0]) {
+    d = Math.max(d * .77, .24 / (2 * Math.tan(vFov) * camera.aspect) * 1.31 + .13);
+  }
+  controls.target.set(...t);
+  camera.position.set(t[0] + d * Math.sin(a) * Math.cos(e), t[1] + d * Math.sin(e), t[2] + d * Math.cos(a) * Math.cos(e));
+  controls.update();
+}
+const VIEWS = {home: [[0, .18, 0], 0, 12, 1.0], back: [[0, .15, 0], 180, 14, .8], fridge: [[0, .29, 0], 0, 8, .42]};
+for (const b of document.querySelectorAll('button[data-v]')) b.onclick = () => { overview?.clear(); look(...(b.dataset.v === 'fridge' && doorTarget && openView ? openView() : VIEWS[b.dataset.v])); };
+const resize = () => {
+  const width = viewer.clientWidth, height = viewer.clientHeight;
+  if (!width || !height) return;
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  overview?.resize();
+};
+new ResizeObserver(resize).observe(viewer);
+resize();
+window.__ready = () => ready;
+window.__dbg = {controls, camera, look, scene, pedestal: plinth, lid: k => { doorTarget = k; doorSet(k); }, lamp: on => lampSet(on)};
+look(...VIEWS.home);
+renderer.setAnimationLoop(() => { if (doorNow !== doorTarget) doorSet(doorNow + Math.sign(doorTarget - doorNow) * Math.min(.02, Math.abs(doorTarget - doorNow))); controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

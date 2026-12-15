@@ -73,7 +73,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 <div id="load" role="status" aria-live="polite">載入展場中…（第一次要幾秒）</div>
 <div id="intro" aria-hidden="true"><div id="title"></div><div id="sub"></div></div>
 <div id="bar"><button id="back">← 回到展場</button><button id="spin">自動旋轉：關</button><button id="work-page">開啟作品互動頁</button></div>
-<nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button><button data-real="116" disabled>尚未結束的遊戲・載入中</button><button data-real="117" disabled>旁觀者・載入中</button></nav>
+<nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button><button data-real="116" disabled>尚未結束的遊戲・載入中</button><button data-real="117" disabled>旁觀者・載入中</button><button data-real="118" disabled>世界另一邊的思念・載入中</button><button data-real="119" disabled>成為王的前夕・載入中</button></nav>
 <div id="crouch"><button id="crouchUp" type="button" aria-pressed="false" title="按住慢慢站起（快速鍵：空白鍵）">按住站起 ▲（空白鍵）</button><button id="crouchDn" type="button" aria-pressed="false" title="按住慢慢蹲下（快速鍵：C）">按住蹲下 ▼（C 鍵）</button></div>
 <div id="name" role="status" aria-live="polite"></div>
 <div id="tourNote">宋立優先展</div>
@@ -249,7 +249,9 @@ const PRIORITY = [
   {"no": 115, "name": "風穿過古城之後", "page": "風穿過古城之後", "model": "古城_web.glb", "stand": [-0.92, 0.7, -0.2], "radius": 0.38, "tilt": 0, "dir": "../風穿過古城之後/"},
   {"no": 114, "name": "沒有靠岸的思念", "page": "兔子白圓柱", "model": "rabbit.glb", "stand": [0.92, 0.7, -0.2], "radius": 0.25, "tilt": 45, "dir": "../兔子白圓柱/"},
   {"no": 116, "name": "尚未結束的遊戲", "model": "model-web.glb", "stand": [-2.35, 0.7, -1.12], "radius": 0.24, "tilt": 0, "dir": "../尚未結束的遊戲/"},
-  {"no": 117, "name": "旁觀者", "model": "model-web.glb", "stand": [2.35, 0.7, -1.12], "radius": 0.24, "tilt": 135, "up": [-0.0774, 0.9961, -0.0411], "height": 0.3, "dir": "../旁觀者/"}
+  {"no": 117, "name": "旁觀者", "model": "model-web.glb", "stand": [2.35, 0.7, -1.12], "radius": 0.24, "tilt": 135, "up": [-0.0774, 0.9961, -0.0411], "height": 0.3, "dir": "../旁觀者/"},
+  {"no": 118, "name": "世界另一邊的思念", "model": "model-gallery.glb", "stand": [-2.65, 0.7, 0.22], "radius": 0.2, "tilt": 0, "up": [0.019, 1, 0.01246], "height": 0.36, "closedFridge": "fridge.json", "dir": "../世界另一邊的思念/"},
+  {"no": 119, "name": "成為王的前夕", "model": "model.glb", "stand": [2.65, 0.7, 0.22], "radius": 0.19, "tilt": 0, "height": 0.34, "litDetails": "details.js", "dir": "../成為王的前夕/"}
 ];
 let sculptureCount = 0;
 function addBox(w, h, d, x, z, top) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), standMat); m.position.set(x, h / 2, z); scene.add(m); pickBlockers.push(m); obstacles.push({x0: x - w / 2 - .35, x1: x + w / 2 + .35, z0: z - d / 2 - .35, z1: z + d / 2 + .35}); stands.push({x, z, h, top}); shadowRects.push({x, z, w, d, pad: .22, a: .52}); }
@@ -838,7 +840,42 @@ function applyAcceptedDragonShaft(mat){if(mat.name==='Added metal shaft only'){m
     const dependency = work.dir + '__gltf_runtime__'; mgr.itemStart(dependency);
     Promise.all([import('../作品2_藍鳥/viewer/GLTFLoader.js'), import('../作品2_藍鳥/viewer/meshopt_decoder.module.js')])
       .then(([{GLTFLoader}, {MeshoptDecoder}]) => new GLTFLoader(mgr).setMeshoptDecoder(MeshoptDecoder).loadAsync(work.dir + work.model))
-      .then(gltf => mount(gltf.scene))
+      .then(async gltf => {
+        if (work.closedFridge) {
+          const response = await fetch(work.dir + work.closedFridge);
+          if (!response.ok) throw new Error('冰箱模型載入失敗');
+          const fridge = await response.json();
+          const root = gltf.scene;
+          const legs = root.getObjectByName('legfill');
+          if (legs) legs.removeFromParent();
+          const box = new THREE.Box3().setFromObject(root, true);
+          if (legs) root.add(legs);
+          const offset = box.getCenter(new THREE.Vector3());
+          offset.y = box.min.y;
+          let body;
+          root.traverse(piece => { if (!body && piece.isMesh) body = piece.material; });
+          for (const [name, part] of [['fridgeDoor', fridge.door], ['fridgeEdge', fridge.crumb]]) {
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(part.position, 3));
+            geometry.setAttribute('uv', new THREE.Float32BufferAttribute(part.uv, 2));
+            if (part.index) geometry.setIndex(part.index);
+            if (part.normal) geometry.setAttribute('normal', new THREE.Float32BufferAttribute(part.normal, 3));
+            else geometry.computeVertexNormals();
+            const material = body.clone();
+            material.side = THREE.DoubleSide;
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.name = name;
+            mesh.position.copy(offset);
+            root.add(mesh);
+          }
+        }
+        if (work.litDetails) {
+          const {attachLitDetails} = await import(work.dir + work.litDetails);
+          await attachLitDetails(THREE, gltf.scene, new URL(work.dir, document.baseURI).href,
+                                 renderer.capabilities.getMaxAnisotropy());
+        }
+        mount(gltf.scene);
+      })
       .catch(error => { mgr.itemError(dependency); console.error('[展場] 真作品載入失敗', error); })
       .finally(() => mgr.itemEnd(dependency));
   } else new OBJLoader(mgr).load(work.dir + (work.model || 'model.obj'), mount, undefined, error => { hintEl.textContent = '真作品載入失敗，請重新整理；示意展場仍可操作'; hintEl.style.opacity = 1; });

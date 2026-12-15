@@ -52,6 +52,8 @@ body.shot #sculpture-controls { display: none; }
   border-radius: 999px; padding-inline: 12px;
 }
 </style>
+<link rel="stylesheet" href="../gallery-brand/artwork.css">
+<div class="artwork-brand"><img width="921" height="225" src="../gallery-brand/song-fong-gallery.png" alt="松風閣畫廊"></div>
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from '../展場/lib/addons/OrbitControls.js';import {GLTFLoader} from '../作品2_藍鳥/viewer/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#f4f2ee');const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;const viewer = document.querySelector('#sculpture-viewer');viewer.append(renderer.domElement);

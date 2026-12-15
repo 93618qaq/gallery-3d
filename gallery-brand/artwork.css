@@ -1,0 +1,44 @@
+:root {
+  --artwork-brand-width: clamp(114px, 15vw, 162px);
+  --artwork-brand-inset: clamp(12px, 3vw, 44px);
+}
+
+.artwork-brand {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(var(--artwork-brand-inset), env(safe-area-inset-right));
+  z-index: 8;
+  width: var(--artwork-brand-width);
+  padding: 7px 9px;
+  box-sizing: border-box;
+  border: 1px solid #eee5d6;
+  border-radius: 7px;
+  background: #fffaf1;
+  pointer-events: none;
+}
+
+.artwork-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+html body > header:not(.gallery-ident) h1 {
+  max-inline-size: calc(100vw - var(--artwork-brand-width) - 2 * var(--artwork-brand-inset) - 24px);
+  overflow-wrap: anywhere;
+}
+
+html body > header.gallery-ident #gallery-overview,
+html body > header #back {
+  margin-top: calc(var(--artwork-brand-width) * .245 + 18px);
+}
+
+body.shot .artwork-brand {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  html body > header.gallery-ident h1 {
+    overflow-wrap: anywhere;
+  }
+}

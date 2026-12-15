@@ -59,7 +59,7 @@ body.shot #sculpture-controls { display: none; }
 </style>
 </head>
 <body>
-<header><div><h1>世界另一邊的思念</h1><p class="artist">宋立</p></div></header>
+<header><div><h1>世界另一邊的思念</h1><p class="artist">宋立 <strong class="sale-status">｜已售出</strong></p></div></header>
 <main id="sculpture-viewer" aria-label="3D 作品"></main>
 <div id="sculpture-controls"><div class="toolbar">
 <nav aria-label="作品操作">
@@ -81,6 +81,8 @@ body.shot #sculpture-controls { display: none; }
 .shot .artwork-notice{display:none}
 .artwork-notice .artwork-notice-map{display:inline;pointer-events:auto;color:#1e5a4c;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}.artwork-notice .artwork-notice-map:focus-visible{outline:2px solid #1e5a4c;outline-offset:2px}</style><aside class="artwork-notice artwork-notice--inline" aria-label="3D 模型與參觀資訊"><p>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。</p><p>想看實體作品，歡迎到<a class="artwork-notice-map" target="_blank" rel="noopener noreferrer" href="https://share.google/SMbUQktQhZTGDKFgA">松竹門市</a>現場免費參觀。</p></aside><!-- artwork-notice:end -->
 </div></div>
+<link rel="stylesheet" href="../gallery-brand/artwork.css">
+<div class="artwork-brand"><img width="921" height="225" src="../gallery-brand/song-fong-gallery.png" alt="松風閣畫廊"></div>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from './lib/OrbitControls.js';

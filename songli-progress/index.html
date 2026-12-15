@@ -274,7 +274,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
 <script type="application/json" id="baseline">
 {
  "worklog": {
-  "2026-12-15": [{"createdAt": null, "subject": "OAT 作品件數", "text": "奕伶本次作品總數確認為 5 件。OAT 15 位藝術家合計 104 件。"}, {"createdAt": null, "subject": "宋立兩件雕件上架", "text": "《世界另一邊的思念》與《成為王的前夕》的獨立作品頁已上線，並已放進宋立公開展場。"}],
+  "2026-12-15": [{"createdAt": null, "subject": "宋立優先作品", "text": "進度表暫時只顯示宋立的 12 件優先作品。"}, {"createdAt": null, "subject": "進度表的作品網頁與官網連結", "text": "雕件保留作品網頁和官網連結兩欄。其他作品追蹤展場展示，略過這兩欄。"}, {"createdAt": null, "subject": "OAT 作品件數", "text": "奕伶本次作品總數確認為 5 件。OAT 15 位藝術家合計 104 件。"}, {"createdAt": null, "subject": "宋立兩件雕件上架", "text": "《世界另一邊的思念》與《成為王的前夕》的獨立作品頁已上線，並已放進宋立公開展場。"}],
   "2026-12-14": [
    {"createdAt": "2026-12-14T07:28:00Z", "subject": "宋立《世界另一邊的思念》", "text": "15:28 整件細修驗收通過。冰箱可以開門和切換燈光。"},
    {
@@ -940,6 +940,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
  "artists": [
   {
    "name": "宋立",
+   "showPriorityOnly": true,
    "workCount": "12 件",
    "deadline": {
     "label": "12/18 優先作品細修驗收",
@@ -948,6 +949,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
    "works": [
     {
      "name": "風穿過古城之後",
+     "category": "雕件",
      "size": "29 × 30 × 42",
      "urgent": true,
      "states": [
@@ -963,6 +965,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "鐘聲消失之前",
+     "category": "雕件",
      "size": "27 × 29 × 36",
      "urgent": true,
      "states": [
@@ -979,6 +982,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "沒有靠岸的思念",
+     "category": "雕件",
      "size": "23 × 15 × 27",
      "urgent": true,
      "states": [
@@ -995,6 +999,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "我們在不同時光中相遇",
+     "category": "雕件",
      "size": "23 × 17 × 29",
      "urgent": true,
      "states": [
@@ -1011,6 +1016,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "成為王的前夕",
+     "category": "雕件",
      "size": "17 × 14 × 34",
      "urgent": true,
      "states": ["有影片", "已完成", "已驗收", "已上線", "待核對", "公開展場已放"],
@@ -1020,6 +1026,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "尚未結束的遊戲",
+     "category": "雕件",
      "size": "24 × 23 × 30",
      "urgent": true,
      "states": [
@@ -1036,6 +1043,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "世界另一邊的思念",
+     "category": "雕件",
      "size": "24 × 23 × 36",
      "urgent": true,
      "states": [
@@ -1052,6 +1060,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "昔日的故事",
+     "category": "雕件",
      "size": "17 × 19 × 30",
      "urgent": true,
      "states": [
@@ -1068,6 +1077,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "深夜華爾滋",
+     "category": "雕件",
      "size": "22 × 19 × 32",
      "urgent": true,
      "states": [
@@ -1083,6 +1093,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "旁觀者",
+     "category": "雕件",
      "size": "21 × 16 × 30",
      "urgent": true,
      "states": [
@@ -1099,6 +1110,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "森林記事官",
+     "category": "雕件",
      "size": "21 × 18 × 43",
      "urgent": true,
      "states": [
@@ -1115,6 +1127,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "天空長出了島",
+     "category": "雕件",
      "size": "29 × 36 × 43",
      "urgent": true,
      "states": [
@@ -1130,6 +1143,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "消逝者 — 最後的時間",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1146,6 +1160,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "消逝者 — 被守護的光",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1162,6 +1177,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "交響樂曲",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1178,6 +1194,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "島民",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1194,6 +1211,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "回眸一笑",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1210,6 +1228,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "傳說在米洛斯島",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1226,6 +1245,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "時光信使",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1242,6 +1262,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "方舟計畫 - 遷徙的山頭",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1257,6 +1278,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "夢中的婚禮",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1272,6 +1294,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "沙漠中的方舟",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1287,6 +1310,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "離別一瞬",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1302,6 +1326,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
     },
     {
      "name": "我有個夢",
+     "category": "雕件",
      "size": "",
      "urgent": false,
      "states": [
@@ -1334,7 +1359,7 @@ a.stage-card:hover { border-color: var(--accent, #56446c); box-shadow: 0 0 0 1px
       "公開展場已放"
      ],
      "url": "",
-     "next": "已放公開展場；單幅網頁尚未公開"
+     "next": "已放公開展場"
     },
     {
      "name": "季夏",
@@ -1553,18 +1578,22 @@ function mergeSaved(row, saved) {
 }
 
 function allWorks() {
-  return data.artists.flatMap(artist => artist.works.map(row => {
-    const id = artist.name + "／" + row.name;
-    const merged = mergeSaved(row, overrides[id]);
-    merged.id = id;
-    merged.artist = artist.name;
-    merged.original = row;
-    merged.done = merged.states.map((value, index) => finished[index].includes(value));
-    merged.missing = headings.filter((_, index) => !merged.done[index]);
-    const started = merged.done.some(Boolean) || merged.states.some(value => /中|待驗收|試看/.test(value));
-    merged.state = merged.missing.length === 0 ? "做好了" : started ? "製作中" : "還沒開始";
-    return merged;
-  }));
+  return data.artists.flatMap(artist => artist.works
+    .filter(row => !artist.showPriorityOnly || row.urgent)
+    .map(row => {
+      const id = artist.name + "／" + row.name;
+      const merged = mergeSaved(row, overrides[id]);
+      merged.id = id;
+      merged.artist = artist.name;
+      merged.original = row;
+      merged.steps = headings.map((_, index) => index)
+        .filter(index => row.category === "雕件" || (index !== 3 && index !== 4));
+      merged.done = merged.states.map((value, index) => merged.steps.includes(index) && finished[index].includes(value));
+      merged.missing = merged.steps.filter(index => !merged.done[index]).map(index => headings[index]);
+      const started = merged.done.some(Boolean) || merged.steps.some(index => /中|待驗收|試看/.test(merged.states[index]));
+      merged.state = merged.missing.length === 0 ? "做好了" : started ? "製作中" : "還沒開始";
+      return merged;
+    }));
 }
 
 function element(tag, text, className) {
@@ -1575,22 +1604,30 @@ function element(tag, text, className) {
 }
 
 function summary(works) {
-  const total = works.length * 6;
+  const total = works.reduce((sum, row) => sum + row.steps.length, 0);
   const steps = works.reduce((sum, row) => sum + row.done.filter(Boolean).length, 0);
   return {done: works.filter(row => row.state === "做好了").length, doing: works.filter(row => row.state === "製作中").length, fresh: works.filter(row => row.state === "還沒開始").length, steps, total};
 }
 
+function stageCounts(works) {
+  return stageSummary.flatMap(([index, label]) => {
+    const relevant = works.filter(row => row.steps.includes(index));
+    if (!relevant.length) return [];
+    const done = relevant.filter(row => row.done[index]).length;
+    return [{index, label, done, total: relevant.length}];
+  });
+}
+
 function stageProgress(works, linked = false) {
   const grid = element("div", "", "stage-grid");
-  for (const [index, label] of stageSummary) {
-    const count = works.filter(row => row.done[index]).length;
+  for (const {index, label, done, total} of stageCounts(works)) {
     const card = element(linked ? "a" : "div", "", "stage-card");
     if (linked) card.href = "#/todo/" + (index + 1);
     card.dataset.step = String(index);
     card.append(
       element("strong", label),
-      element("span", count + "／" + works.length + " 件完成", "stage-number"),
-      element("small", "還剩 " + (works.length - count) + " 件" + (linked ? " · 查看待辦" : ""))
+      element("span", done + "／" + total + " 件完成", "stage-number"),
+      element("small", "還剩 " + (total - done) + " 件" + (linked ? " · 查看待辦" : ""))
     );
     grid.append(card);
   }
@@ -1610,7 +1647,7 @@ function stateChip(row) {
 }
 
 function missingText(row) {
-  return row.missing.length ? "還缺 " + row.missing.map(item => item[0]).join("") : "六步都完成";
+  return row.missing.length ? "還缺 " + row.missing.map(item => item[0]).join("") : "所有步驟都完成";
 }
 
 function webLink(url) {
@@ -1665,10 +1702,10 @@ function homeView(works) {
       bar.value = count.steps;
       bar.setAttribute("aria-label", artist.name + "已建檔作品步驟完成度");
       const facts = element("small", "", "facts");
-      for (const text of ["已建檔 " + own.length + " 件", "做好了 " + count.done, "製作中 " + count.doing, "還沒開始 " + count.fresh]) facts.append(element("span", text));
+      for (const text of [(artist.showPriorityOnly ? "優先作品 " : "已建檔 ") + own.length + " 件", "做好了 " + count.done, "製作中 " + count.doing, "還沒開始 " + count.fresh]) facts.append(element("span", text));
       const stages = element("div", "", "stage-inline");
-      for (const [index, label] of stageSummary) {
-        stages.append(element("span", label + " " + own.filter(row => row.done[index]).length + "／" + own.length));
+      for (const {label, done, total} of stageCounts(own)) {
+        stages.append(element("span", label + " " + done + "／" + total));
       }
       link.append(stages, bar, facts);
       const due = deadlineText(artist, own);
@@ -1685,13 +1722,13 @@ function homeView(works) {
   return nodes;
 }
 
-function workTable(artist, rows) {
+function workTable(artist, rows, steps) {
   const wrap = element("div", "", "table-wrap");
   const table = element("table");
-  table.setAttribute("aria-label", artist.name + "作品六步進度");
+  table.setAttribute("aria-label", artist.name + "作品進度");
   const head = element("thead");
   const top = element("tr");
-  for (const text of ["作品", ...headings, "下一步／備註", "操作"]) {
+  for (const text of ["作品", ...steps.map(index => headings[index]), "下一步／備註", "操作"]) {
     const th = element("th", text);
     th.scope = "col";
     top.append(th);
@@ -1707,7 +1744,12 @@ function workTable(artist, rows) {
     if (row.size) title.append(element("small", row.size + " cm"));
     title.append(stateChip(row), element("span", missingText(row), "missing"));
     tr.append(title);
-    row.states.forEach((value, index) => {
+    for (const index of steps) {
+      if (!row.steps.includes(index)) {
+        tr.append(element("td", "—"));
+        continue;
+      }
+      const value = row.states[index];
       const cell = element("td", "", "stage");
       cell.dataset.label = headings[index];
       const kind = row.done[index] ? "status done" : /中|待驗收|暫停|試看|本機/.test(value) ? "status work" : "status";
@@ -1717,7 +1759,7 @@ function workTable(artist, rows) {
         if (link) cell.append(link);
       }
       tr.append(cell);
-    });
+    }
     tr.append(element("td", row.next || "—", "next"));
     const controls = element("td", "", "controls");
     controls.append(editButton(row));
@@ -1727,7 +1769,7 @@ function workTable(artist, rows) {
   if (!rows.length) {
     const tr = element("tr");
     const empty = element("td", "沒有符合的作品", "empty");
-    empty.colSpan = 9;
+    empty.colSpan = steps.length + 3;
     tr.append(empty);
     body.append(tr);
   }
@@ -1749,14 +1791,14 @@ function artistView(artist, works) {
     return nodes;
   }
   const count = summary(own);
-  const tally = element("p", "已建檔 " + own.length + " 件　·　做好了 " + count.done + "　·　製作中 " + count.doing + "　·　還沒開始 " + count.fresh, "lead");
+  const tally = element("p", (artist.showPriorityOnly ? "優先作品 " : "已建檔 ") + own.length + " 件　·　做好了 " + count.done + "　·　製作中 " + count.doing + "　·　還沒開始 " + count.fresh, "lead");
   tally.style.wordBreak = "keep-all"; // 窄螢幕只在分隔處換行，詞不拆開
   const stageBlock = element("div", "", "builder-artist-stages");
-  stageBlock.append(element("p", "以下依 " + own.length + " 件已建檔作品計算。", "lead"), stageProgress(own));
+  stageBlock.append(element("p", "以下依畫面上的 " + own.length + " 件作品計算。", "lead"), stageProgress(own));
   nodes.push(stageBlock, tally);
   const due = deadlineText(artist, own);
   if (due) nodes.push(element("span", due, "due"));
-  const choices = ["全部", ...(artist.deadline ? ["優先"] : []), "還沒開始", "製作中", "做好了"];
+  const choices = ["全部", ...(artist.deadline && !artist.showPriorityOnly ? ["優先"] : []), "還沒開始", "製作中", "做好了"];
   const toolbar = element("div", "", "toolbar");
   const search = element("input", "", "search");
   search.type = "search";
@@ -1764,12 +1806,13 @@ function artistView(artist, works) {
   search.setAttribute("aria-label", "搜尋作品名稱");
   search.value = filters.query;
   const holder = element("div");
+  const steps = headings.flatMap((_, index) => own.some(row => row.steps.includes(index)) ? [index] : []);
   const draw = () => {
     const query = filters.query.trim().toLowerCase();
     const rows = own.filter(row =>
       (filters.artist === "全部" || (filters.artist === "優先" ? row.urgent : row.state === filters.artist))
       && row.name.toLowerCase().includes(query));
-    holder.replaceChildren(workTable(artist, rows));
+    holder.replaceChildren(workTable(artist, rows, steps));
   };
   search.addEventListener("input", () => { filters.query = search.value; draw(); });
   toolbar.append(filterBar("作品篩選", choices.map(value => [value, value]), filters.artist, value => { filters.artist = value; render(); }), search);
@@ -1781,11 +1824,11 @@ function artistView(artist, works) {
 function todoView(works) {
   const open = works.filter(row => row.missing.length);
   const nodes = [element("h2", "還沒做的", "section"), element("p", "你改了狀態，這裡會跟著變。差越少步的排越前面，優先作品排最前。", "lead")];
-  const choices = [[-1, "全部 " + open.length], ...headings.map((text, index) => [index, "缺 " + text + " " + open.filter(row => !row.done[index]).length])];
+  const choices = [[-1, "全部 " + open.length], ...headings.map((text, index) => [index, "缺 " + text + " " + open.filter(row => row.steps.includes(index) && !row.done[index]).length])];
   const toolbar = element("div", "", "toolbar");
   toolbar.append(filterBar("缺哪一步", choices, filters.todo, value => { filters.todo = value; render(); }));
   nodes.push(toolbar);
-  const matches = open.filter(row => filters.todo < 0 || !row.done[filters.todo]);
+  const matches = open.filter(row => filters.todo < 0 || (row.steps.includes(filters.todo) && !row.done[filters.todo]));
   for (const artist of data.artists) {
     const rows = matches.filter(row => row.artist === artist.name)
       .sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.missing.length - b.missing.length);
@@ -1814,8 +1857,9 @@ function todoView(works) {
 function changeLines() {
   return allWorks().flatMap(row => {
     const base = row.original;
-    const parts = row.states.map((value, index) => value === base.states[index] ? "" : headings[index] + " " + base.states[index] + " → " + value).filter(Boolean);
-    if (row.url !== base.url) parts.push("網址 " + (row.url || "（清空）"));
+    const parts = row.steps.flatMap(index => row.states[index] === base.states[index] ? []
+      : [headings[index] + " " + base.states[index] + " → " + row.states[index]]);
+    if (row.steps.includes(3) && row.url !== base.url) parts.push("網址 " + (row.url || "（清空）"));
     if (row.next !== base.next) parts.push("備註 " + (row.next || "（清空）"));
     return parts.length ? [row.id + "：" + parts.join("；")] : [];
   });
@@ -1848,7 +1892,7 @@ function render() {
     const stageSection = element("section", "", "stage-panel");
     stageSection.append(
       element("h2", "分階段進度"),
-      element("p", "以下依 " + works.length + " 件已建檔作品計算。網頁上架指作品網頁已上線。", "lead"),
+      element("p", "以下依畫面上的 " + works.length + " 件作品計算。作品網頁上架只計雕件。", "lead"),
       stageProgress(works, true)
     );
     stageHome.append(stageSection);
@@ -1877,18 +1921,21 @@ function openEditor(row) {
   document.querySelector("#editor-title").textContent = row.artist + "／" + row.name;
   fields.replaceChildren();
   saveError.hidden = true;
-  row.states.forEach((value, index) => {
+  for (const index of row.steps) {
+    const value = row.states[index];
     const control = element("select");
     control.name = "stage" + index;
     for (const option of new Set([value, ...options[index]])) control.add(new Option(option, option));
     control.value = value;
     field(headings[index], control);
-  });
-  const url = element("input");
-  url.name = "url";
-  url.type = "url";
-  url.value = row.url;
-  field("作品網頁網址", url, true);
+  }
+  if (row.steps.includes(3)) {
+    const url = element("input");
+    url.name = "url";
+    url.type = "url";
+    url.value = row.url;
+    field("作品網頁網址", url, true);
+  }
   const next = element("textarea");
   next.name = "next";
   next.rows = 2;
@@ -1901,7 +1948,7 @@ function openEditor(row) {
 form.addEventListener("submit", event => {
   event.preventDefault();
   const input = new FormData(form);
-  const url = input.get("url").trim();
+  const url = input.get("url")?.trim();
   if (url && !webLink(url)) {
     saveError.textContent = "網址請使用 https:// 或 http://。";
     saveError.hidden = false;
@@ -1910,9 +1957,11 @@ form.addEventListener("submit", event => {
   const updated = readSaved();
   const recent = mergeSaved(editing.original, updated[editing.id]);
   const submittedValue = (submitted, initial, current) => submitted === initial ? current : submitted;
-  const states = headings.map((_, index) => submittedValue(input.get("stage" + index), editing.states[index], recent.states[index]));
+  const states = recent.states.map((value, index) => editing.steps.includes(index)
+    ? submittedValue(input.get("stage" + index), editing.states[index], value)
+    : value);
   const next = submittedValue(input.get("next").trim(), editing.next.trim(), recent.next);
-  const targetUrl = submittedValue(url, editing.url.trim(), recent.url);
+  const targetUrl = url === undefined ? recent.url : submittedValue(url, editing.url.trim(), recent.url);
   const changes = states.flatMap((value, index) => value === recent.states[index] ? []
     : [headings[index] + "：" + recent.states[index] + " → " + value]);
   if (targetUrl !== recent.url) changes.push(targetUrl ? "更新了作品網頁網址。" : "清除了作品網頁網址。");

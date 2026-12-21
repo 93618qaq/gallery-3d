@@ -246,14 +246,14 @@ const clayMat = new THREE.MeshStandardMaterial({color: 0xcfa98a, roughness: .7})
 const bronzeMat = new THREE.MeshStandardMaterial({color: 0x4a3b30, roughness: .45, metalness: .35});
 const stands = [];
 const PRIORITY = [
-  {"no": 115, "name": "風穿過古城之後", "page": "風穿過古城之後", "model": "古城_web.glb", "stand": [-0.92, 0.7, -0.2], "radius": 0.38, "tilt": 0, "dir": "../風穿過古城之後/"},
-  {"no": 114, "name": "沒有靠岸的思念", "page": "兔子白圓柱", "model": "rabbit.glb", "stand": [0.92, 0.7, -0.2], "radius": 0.25, "tilt": 45, "dir": "../兔子白圓柱/"},
-  {"no": 116, "name": "尚未結束的遊戲", "model": "model-web.glb", "stand": [-2.35, 0.7, -1.12], "radius": 0.24, "tilt": 0, "dir": "../尚未結束的遊戲/"},
-  {"no": 117, "name": "旁觀者", "model": "model-web.glb", "stand": [2.35, 0.7, -1.12], "radius": 0.24, "tilt": 135, "up": [-0.0774, 0.9961, -0.0411], "height": 0.3, "dir": "../旁觀者/"},
+  {"no": 115, "name": "風穿過古城之後", "page": "風穿過古城之後", "model": "model-hall.glb", "stand": [-0.92, 0.7, -0.2], "radius": 0.38, "tilt": 0, "dir": "../風穿過古城之後/"},
+  {"no": 114, "name": "沒有靠岸的思念", "page": "兔子白圓柱", "model": "model-hall.glb", "stand": [0.92, 0.7, -0.2], "radius": 0.25, "tilt": 45, "dir": "../兔子白圓柱/"},
+  {"no": 116, "name": "尚未結束的遊戲", "model": "model-hall.glb", "stand": [-2.35, 0.7, -1.12], "radius": 0.24, "tilt": 0, "dir": "../尚未結束的遊戲/"},
+  {"no": 117, "name": "旁觀者", "model": "model-hall.glb", "stand": [2.35, 0.7, -1.12], "radius": 0.24, "tilt": 135, "up": [-0.0774, 0.9961, -0.0411], "height": 0.3, "dir": "../旁觀者/"},
   {"no": 118, "name": "世界另一邊的思念", "model": "model-gallery.glb", "stand": [-2.65, 0.7, 0.22], "radius": 0.2, "tilt": 0, "up": [0.019, 1, 0.01246], "height": 0.36, "closedFridge": "fridge.json", "dir": "../世界另一邊的思念/"},
-  {"no": 119, "name": "成為王的前夕", "model": "model.glb", "stand": [2.65, 0.7, 0.22], "radius": 0.19, "tilt": 0, "height": 0.34, "litDetails": "details.js", "dir": "../成為王的前夕/"},
-  {"no": 120, "name": "我們在不同時光中相遇", "model": "model.glb", "stand": [-2.65, 0.7, 1.62], "radius": 0.21, "tilt": -168.8, "up": [-0.0358, 0.99574, -0.08501], "height": 0.29, "dir": "../我們在不同時光中相遇/"},
-  {"no": 121, "name": "森林記事官", "model": "model.glb", "stand": [2.65, 0.7, 1.62], "radius": 0.2, "tilt": 17, "height": 0.43, "dir": "../森林記事官/"}
+  {"no": 119, "name": "成為王的前夕", "model": "model-hall.glb", "stand": [2.65, 0.7, 0.22], "radius": 0.19, "tilt": 0, "height": 0.34, "litDetails": "details.js", "dir": "../成為王的前夕/"},
+  {"no": 120, "name": "我們在不同時光中相遇", "model": "model-hall.glb", "stand": [-2.65, 0.7, 1.62], "radius": 0.21, "tilt": -168.8, "up": [-0.0358, 0.99574, -0.08501], "height": 0.29, "dir": "../我們在不同時光中相遇/"},
+  {"no": 121, "name": "森林記事官", "model": "model-hall.glb", "stand": [2.65, 0.7, 1.62], "radius": 0.2, "tilt": 17, "height": 0.43, "dir": "../森林記事官/"}
 ];
 let sculptureCount = 0;
 function addBox(w, h, d, x, z, top) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), standMat); m.position.set(x, h / 2, z); scene.add(m); pickBlockers.push(m); obstacles.push({x0: x - w / 2 - .35, x1: x + w / 2 + .35, z0: z - d / 2 - .35, z1: z + d / 2 + .35}); stands.push({x, z, h, top}); shadowRects.push({x, z, w, d, pad: .22, a: .52}); }

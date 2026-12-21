@@ -141,11 +141,13 @@ document.getElementById('next').onclick=()=>goRoom(Math.min(3,room+1));
 /* ---------- 近看 ---------- */
 const orbit=new OrbitControls(camera,canvas); orbit.enabled=false; orbit.enableDamping=true; orbit.enablePan=false; orbit.minDistance=.3; orbit.maxDistance=1.2; orbit.maxPolarAngle=87.7*DEG; orbit.minPolarAngle=25*DEG;
 const cap=document.getElementById('cap'), back=document.getElementById('back'), nav=document.getElementById('nav');
-function enter(name){ const s=slots[name], g=groups[name]; if(!g) return; path=[]; inspecting=name; saved={x:pos.x,z:pos.z,yaw,pitch};
+const pageLink=document.createElement('a'); pageLink.textContent='看作品頁 ↗'; pageLink.target='_blank'; pageLink.rel='noopener';
+pageLink.style.cssText='position:fixed;right:20px;top:66px;display:none;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px;font:14px "PingFang TC",sans-serif;color:#2f2c28;text-decoration:none'; document.body.appendChild(pageLink);
+function enter(name){ const s=slots[name], g=groups[name]; if(!g) return; path=[]; const pw=WORKS.find(x=>x.name===name); if(pw){ pageLink.href=pw.dir+'index.html'; pageLink.style.display='block'; } inspecting=name; saved={x:pos.x,z:pos.z,yaw,pitch};
   setRoom(s.room); plates.forEach(p=>p.visible=false); const h=g.userData.size.y, f=new THREE.Vector3(Math.sin(s.face),0,Math.cos(s.face)), c=g.position.clone(); c.y+=h/2;
   camera.position.copy(c).addScaledVector(f,Math.max(.55,h*1.9)*(innerWidth<innerHeight?1.35:1)); camera.position.y+=.1; orbit.target.copy(c); orbit.enabled=true; orbit.update();
   cap.innerHTML=`${name}<small>宋立・拖曳旋轉，滾輪或雙指縮放</small>`; cap.style.display='block'; back.style.display='block'; nav.style.display='none'; editBtn.style.display='none'; }
-function leave(){ if(!inspecting) return; inspecting=null; orbit.enabled=false; plates.forEach(p=>p.visible=true); Object.assign(pos,{x:saved.x,z:saved.z}); yaw=saved.yaw; pitch=saved.pitch; cap.style.display=back.style.display='none'; nav.style.display='flex'; editBtn.style.display=''; }
+function leave(){ if(!inspecting) return; inspecting=null; pageLink.style.display='none'; orbit.enabled=false; plates.forEach(p=>p.visible=true); Object.assign(pos,{x:saved.x,z:saved.z}); yaw=saved.yaw; pitch=saved.pitch; cap.style.display=back.style.display='none'; nav.style.display='flex'; editBtn.style.display=''; }
 back.onclick=leave;
 
 /* ---------- 調整展台 ---------- */

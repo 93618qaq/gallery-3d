@@ -73,7 +73,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 <div id="load" role="status" aria-live="polite">載入展場中…（第一次要幾秒）</div>
 <div id="intro" aria-hidden="true"><div id="title"></div><div id="sub"></div></div>
 <div id="bar"><button id="back">← 回到展場</button><button id="spin">自動旋轉：關</button><button id="work-page">開啟作品互動頁</button></div>
-<nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button><button data-real="116" disabled>尚未結束的遊戲・載入中</button><button data-real="117" disabled>旁觀者・載入中</button><button data-real="118" disabled>世界另一邊的思念・載入中</button><button data-real="119" disabled>成為王的前夕・載入中</button></nav>
+<nav id="realNav" aria-label="優先作品"><button data-real="115" disabled>風穿過古城之後・載入中</button><button data-real="114" disabled>沒有靠岸的思念・載入中</button><button data-real="116" disabled>尚未結束的遊戲・載入中</button><button data-real="117" disabled>旁觀者・載入中</button><button data-real="118" disabled>世界另一邊的思念・載入中</button><button data-real="119" disabled>成為王的前夕・載入中</button><button data-real="120" disabled>我們在不同時光中相遇・載入中</button><button data-real="121" disabled>森林記事官・載入中</button></nav>
 <div id="crouch"><button id="crouchUp" type="button" aria-pressed="false" title="按住慢慢站起（快速鍵：空白鍵）">按住站起 ▲（空白鍵）</button><button id="crouchDn" type="button" aria-pressed="false" title="按住慢慢蹲下（快速鍵：C）">按住蹲下 ▼（C 鍵）</button></div>
 <div id="name" role="status" aria-live="polite"></div>
 <div id="tourNote">宋立優先展</div>
@@ -251,7 +251,9 @@ const PRIORITY = [
   {"no": 116, "name": "尚未結束的遊戲", "model": "model-web.glb", "stand": [-2.35, 0.7, -1.12], "radius": 0.24, "tilt": 0, "dir": "../尚未結束的遊戲/"},
   {"no": 117, "name": "旁觀者", "model": "model-web.glb", "stand": [2.35, 0.7, -1.12], "radius": 0.24, "tilt": 135, "up": [-0.0774, 0.9961, -0.0411], "height": 0.3, "dir": "../旁觀者/"},
   {"no": 118, "name": "世界另一邊的思念", "model": "model-gallery.glb", "stand": [-2.65, 0.7, 0.22], "radius": 0.2, "tilt": 0, "up": [0.019, 1, 0.01246], "height": 0.36, "closedFridge": "fridge.json", "dir": "../世界另一邊的思念/"},
-  {"no": 119, "name": "成為王的前夕", "model": "model.glb", "stand": [2.65, 0.7, 0.22], "radius": 0.19, "tilt": 0, "height": 0.34, "litDetails": "details.js", "dir": "../成為王的前夕/"}
+  {"no": 119, "name": "成為王的前夕", "model": "model.glb", "stand": [2.65, 0.7, 0.22], "radius": 0.19, "tilt": 0, "height": 0.34, "litDetails": "details.js", "dir": "../成為王的前夕/"},
+  {"no": 120, "name": "我們在不同時光中相遇", "model": "model.glb", "stand": [-2.65, 0.7, 1.62], "radius": 0.21, "tilt": -168.8, "up": [-0.0358, 0.99574, -0.08501], "height": 0.29, "dir": "../我們在不同時光中相遇/"},
+  {"no": 121, "name": "森林記事官", "model": "model.glb", "stand": [2.65, 0.7, 1.62], "radius": 0.2, "tilt": 17, "height": 0.43, "dir": "../森林記事官/"}
 ];
 let sculptureCount = 0;
 function addBox(w, h, d, x, z, top) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), standMat); m.position.set(x, h / 2, z); scene.add(m); pickBlockers.push(m); obstacles.push({x0: x - w / 2 - .35, x1: x + w / 2 + .35, z0: z - d / 2 - .35, z1: z + d / 2 + .35}); stands.push({x, z, h, top}); shadowRects.push({x, z, w, d, pad: .22, a: .52}); }

@@ -24,6 +24,7 @@ body.shot #status,body.shot nav{display:none}
   <div class="gallery-card">
     <span class="gallery-home">松風閣畫廊</span>
     <h1 id="gallery-work-title">我們在不同時光中相遇</h1>
+    <p class="gallery-artist">宋立 <strong class="sale-status">｜已售出</strong></p>
   </div>
   <button id="gallery-overview" type="button" disabled>看全景</button>
 </header>
@@ -86,6 +87,8 @@ html:not([data-gallery-stage]) body canvas { visibility: hidden; }
   border-bottom: 1px solid currentColor; transform: rotate(45deg);
 }
 .gallery-ident .gallery-home:hover { color: #fffaf4; }
+.gallery-artist { margin: 8px 0 0; color: #fff5e9; font: 400 13px/1.5 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; letter-spacing: .16em; text-shadow: 0 1px 4px #31241c; }
+.gallery-artist .sale-status { font-weight: 700; }
 #gallery-work-title {
   margin: 14px 0 0; color: #fff5e9;
   font: 700 clamp(24px, 3.5vw, 43px)/1.25 "Inter", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;

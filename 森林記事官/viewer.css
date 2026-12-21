@@ -1,0 +1,49 @@
+:root {
+  color-scheme: dark;
+  min-height: 100%;
+  font-family: "Inter", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  background: radial-gradient(ellipse at 46% 40%, #b9a99a, #8d7b6d 68%, #716054);
+  color: #fff5e9;
+}
+* { box-sizing: border-box; }
+body { min-height: 100dvh; margin: 0; overflow: hidden; }
+canvas { position: fixed; inset: 0; display: block; touch-action: none; }
+header {
+  position: fixed; inset: max(24px, env(safe-area-inset-top)) clamp(16px, 4vw, 64px) auto;
+  z-index: 1; display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; pointer-events: none;
+}
+h1 {
+  font-size: clamp(24px, 4vw, 46px); line-height: 1.18; letter-spacing: .045em; margin: 0;
+  font-weight: 700; text-wrap: balance; text-shadow: 0 1px 3px #33241caa, 0 3px 9px #33241c90;
+}
+.artist { font-size: 13px; letter-spacing: .16em; margin: 8px 0 0; text-shadow: 0 1px 4px #31241c; }
+button {
+  pointer-events: auto; touch-action: manipulation; min-height: 44px; cursor: pointer;
+  border: 0; border-radius: 7px; padding: 0 13px; font: 600 13px/1.2 system-ui, sans-serif; font-family: inherit;
+  color: inherit; background: transparent; white-space: nowrap;
+}
+button:hover { background: #fff6e51c; }
+button[aria-pressed="true"] { color: #372921; background: #ecd8bd; }
+button:focus-visible { outline: 2px solid #fff5e9; outline-offset: 2px; }
+button:disabled { opacity: .57; cursor: wait; }
+#overview {
+  background: #f6e9d8; color: #30241c; border: 1px solid #fff9ee;
+  border-radius: 999px; padding-inline: 15px; flex: none; min-width: 74px;
+}
+#overview:hover { background: #fff9ee; }
+.toolbar {
+  z-index: 1; position: fixed; left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 24px); text-align: center;
+  background: #332b26f2; border: 1px solid #dec5a85c; border-radius: 12px;
+  box-shadow: 0 8px 40px #31241c2b; padding: 4px 7px;
+}
+nav { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+#msg { margin: 2px 7px 5px; color: #f2dfcb; font-size: 11px; line-height: 1.4; }
+@media (max-width: 550px) {
+  header { top: max(16px, env(safe-area-inset-top)); }
+  .toolbar { max-width: calc(100% - 18px); }
+  nav button { padding-inline: 9px; }
+}
+.shot :is(header,.toolbar) { display: none; }

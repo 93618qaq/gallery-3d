@@ -98,7 +98,7 @@ async function addPiece(name, x, ry, radius, low, load) {
   const work = {name, g: group, n: new THREE.Vector3(0, 0, 1), w: radius * 2, h: top, low}; hit.userData.work = work; works.push(work); hits.push(hit);
 }
 
-await addPiece("星星天使", -0.62, -0.1, 0.125, 0.13, async (scene, pieceInv) => {
+await addPiece("靜靜的守夜", -0.62, -0.1, 0.125, 0.13, async (scene, pieceInv) => {
 const place = await (await fetch('./models/a.json', { cache: 'no-store' })).json();
 const gltf = await new GLTFLoader().loadAsync('./models/a.glb');
 const model = gltf.scene;
@@ -110,7 +110,7 @@ model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.materia
 scene.add(model);
   return place;
 });
-await addPiece("藍鳥與飛翔女孩", 0, 3.14159265, 0.19, 0.16, async (scene, pieceInv) => {
+await addPiece("向著天空", 0, 3.14159265, 0.19, 0.16, async (scene, pieceInv) => {
 const place = await (await fetch('./models/b.json', { cache: 'no-store' })).json();
 const gltf = await new GLTFLoader().loadAsync('./models/b.glb');
 const model = gltf.scene;
@@ -132,7 +132,7 @@ const fix = new T.CatmullRomCurve3([[.0042, .279, -.0106], [.0055, .267, -.0106]
 scene.add(new T.Mesh(new T.TubeGeometry(fix, 32, .00133, 10), new T.MeshLambertMaterial({ color: 0x342f18 })));
   return place;
 });
-await addPiece("白鳥與森林", 0.68, 0, 0.27, 0.165, async (scene, pieceInv) => {
+await addPiece("花園", 0.68, 0, 0.27, 0.165, async (scene, pieceInv) => {
 const place = await (await fetch('./models/c.json', { cache: 'no-store' })).json();
 const gltf = await new GLTFLoader().loadAsync('./models/c.glb');
 const model = gltf.scene;

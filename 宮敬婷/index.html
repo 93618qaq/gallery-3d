@@ -136,20 +136,20 @@ function wall(len, x, z, ry) {
     g.fillStyle = '#ddd6c9'; g.fillRect(0, 0, w, h);
     const top = g.createLinearGradient(0, 0, 0, h); top.addColorStop(0, 'rgba(70,54,36,.34)'); top.addColorStop(.3, 'rgba(120,105,85,0)');
     top.addColorStop(.75, 'rgba(120,105,85,0)'); top.addColorStop(1, 'rgba(70,54,36,.16)'); g.fillStyle = top; g.fillRect(0, 0, w, h);
-    for (const u of washes) { g.save(); g.translate(u * w, h * (1 - (HANG + .22) / H)); g.scale(w / len * .36, h / H * .9);
-      const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, 'rgba(255,243,220,.95)'); r.addColorStop(1, 'rgba(255,243,220,0)');
-      g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
     for (let i = 0; i < w * h / 40; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.008)' : 'rgba(0,0,0,.008)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
   });
-  plane(len, H, basic({map}), x, H / 2, z, 0, ry);
+  plane(len, H, new THREE.MeshLambertMaterial({map}), x, H / 2, z, 0, ry);
   plane(len, .022, basic({color: 0xbab3a6}), x + n.x * .003, .014, z + n.z * .003, 0, ry);
 }
 const W = X1 - X0, D = Z1 - Z0, CZ = (Z0 + Z1) / 2;
 wall(W, 0, Z0, 0); wall(W, 0, Z1, Math.PI); wall(D, X0, CZ, Math.PI / 2); wall(D, X1, CZ, -Math.PI / 2);
 plane(W, D, basic({color: 0xbab2a6}), 0, H, CZ, Math.PI / 2);
-for (const z of [-.55, 1.1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(W - .3, .02, .025), basic({color: 0xbdb6aa})); rail.position.set(0, H - .016, z); scene.add(rail);
-  for (let x = -row / 2; x <= row / 2 + .01; x += Math.max(.5, row / 5)) { const can = new THREE.Mesh(new THREE.CylinderGeometry(.022, .028, .08, 12), basic({color: 0xf7f5f0})); can.position.set(x, H - .06, z); scene.add(can);
-    plane(.04, .04, basic({color: 0xfff6dd, map: glow, transparent: true}), x, H - .102, z, Math.PI / 2); } }
+const LAMP = {above: .4, front: .6, power: 1.15, angle: 36, soft: .85, base: .83};   // 真射燈（番薯 2026-12-23）：從前上方往下打，牆、框、畫一起受光
+scene.add(new THREE.AmbientLight(0xffffff, Math.PI * LAMP.base));
+for (const s of slots) { const n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), top = s.pos[1] + s.p.SIZE.h * .005;
+  const k = THREE.MathUtils.clamp(s.p.SIZE.w / 60, .8, 2);   // 光的大小跟著畫寬：燈的距離一起放大，亮度補 k²
+  const l = new THREE.SpotLight(0xfff0d8, LAMP.power * k * k, 0, LAMP.angle * Math.PI / 180, LAMP.soft, 2);
+  l.position.set(s.pos[0], top + LAMP.above * k, s.pos[2]).addScaledVector(n, LAMP.front * k); l.target.position.set(...s.pos); scene.add(l, l.target); }
 const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
 const floorMap = tex(1024, 887, (g, w, h) => { g.fillStyle = '#b8afa0'; g.fillRect(0, 0, w, h);
   const r = g.createRadialGradient(w / 2, h / 2, h * .1, w / 2, h / 2, w * .65); r.addColorStop(0, 'rgba(255,250,238,.22)'); r.addColorStop(1, 'rgba(55,40,24,.27)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
@@ -185,14 +185,14 @@ for (const s of slots) {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.T, 2));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 4));
     const seam = b.part === 'seam';
-    const mat = basic({map: b.tex === 'white' ? null : texture(b.tex), vertexColors: true, side: THREE.DoubleSide, transparent: seam, depthWrite: !seam});
+    geo.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({map: b.tex === 'white' ? null : texture(b.tex), vertexColors: true, side: THREE.DoubleSide, transparent: seam, depthWrite: !seam});
     g.add(new THREE.Mesh(geo, mat));
   }
   const sheet = cover(p); if (sheet) g.add(sheet);
   const dw = w * .01, dh = h * .01, dd = depth * .01, n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), t = new THREE.Vector3(Math.cos(s.ry), 0, -Math.sin(s.ry));
   g.position.set(...s.pos).addScaledVector(n, dd / 2 + .004); g.rotation.y = s.ry; scene.add(g);
   const at = new THREE.Vector3(...s.pos);
-  plane(dw * 1.34, dh * 1.34, basic({map: shadow, transparent: true, opacity: .42, depthWrite: false}), at.x + n.x * .002, at.y - Math.min(.065, dh * .22), at.z + n.z * .002, 0, s.ry);
+  plane(dw * 1.32, dh * 1.34, basic({map: shadow, transparent: true, opacity: .55, depthWrite: false}), at.x + n.x * .002, at.y - Math.min(.09, dh * .18), at.z + n.z * .002, 0, s.ry);
   const reflection = g.clone(); mirror.add(reflection);
   const name = shortName(p);
   const label = tex(520, 150, c => { c.fillStyle = '#3f392f'; c.textBaseline = 'top'; c.font = '54px "PingFang TC",sans-serif'; c.fillText(name, 6, 8, 508);

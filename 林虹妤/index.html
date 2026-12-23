@@ -51,6 +51,25 @@ const distance = THREE.MathUtils.clamp(2.15 / (2 * Math.tan(fovNow / 2) * aspect
 const Z1 = distance + .6, row = 1.9, slots = [];
 
 /* ---------- 牆、地、天花 ---------- */
+/* 牆上的射燈：跟畫作展室同一套數值與公式，直接算在牆的貼圖上，不影響雕件的明暗 */
+function lamps(g, w, h, len, height, list) {
+  const lin = v => Math.pow(v / 255, 2.2), srgb = v => 255 * Math.pow(Math.min(1, v), 1 / 2.2);
+  const col = [1, .871, .686], cosOut = Math.cos(36 * Math.PI / 180), cosIn = Math.cos(36 * .15 * Math.PI / 180);
+  const small = document.createElement('canvas'); small.width = 512; small.height = 256;
+  const s = small.getContext('2d'), out = s.createImageData(512, 256);
+  const L = list.map(({u, y, top, k}) => { const lx = u * len, ly = top + .4 * k, lz = .6 * k, ax = 0, ay = y - ly, az = -lz, m = Math.hypot(ay, az); return {lx, ly, lz, ax, ay: ay / m, az: az / m, I: 1.15 * k * k}; });
+  const src = g.getImageData(0, 0, w, h).data;
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 512; i++) {
+    const px = (i + .5) / 512 * len, py = height * (1 - (j + .5) / 256); let E = 0;
+    for (const l of L) { const dx = l.lx - px, dy = l.ly - py, d2 = dx * dx + dy * dy + l.lz * l.lz, d = Math.sqrt(d2);
+      const c = (dx * l.ax - dy * l.ay - l.lz * l.az) / d; let t = Math.min(1, Math.max(0, (c - cosOut) / (cosIn - cosOut)));
+      E += l.I / d2 * t * t * (3 - 2 * t) * l.lz / d; }
+    const o = (j * 512 + i) * 4, q = (Math.floor((j + .5) / 256 * h) * w + Math.floor((i + .5) / 512 * w)) * 4;
+    for (let n = 0; n < 3; n++) out.data[o + n] = srgb(lin(src[q + n]) * (.83 + E * col[n] / Math.PI));
+    out.data[o + 3] = 255;
+  }
+  s.putImageData(out, 0, 0); g.drawImage(small, 0, 0, w, h);
+}
 function wall(len, x, z, ry) {
   const n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), t = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
   const washes = slots.filter(s => s.ry === ry).map(s => .5 + ((s.pos[0] - x) * t.x + (s.pos[2] - z) * t.z) / len);
@@ -58,9 +77,7 @@ function wall(len, x, z, ry) {
     g.fillStyle = '#ddd6c9'; g.fillRect(0, 0, w, h);
     const top = g.createLinearGradient(0, 0, 0, h); top.addColorStop(0, 'rgba(70,54,36,.34)'); top.addColorStop(.3, 'rgba(120,105,85,0)');
     top.addColorStop(.75, 'rgba(120,105,85,0)'); top.addColorStop(1, 'rgba(70,54,36,.16)'); g.fillStyle = top; g.fillRect(0, 0, w, h);
-    for (const u of washes) { g.save(); g.translate(u * w, h * (1 - (HANG + .22) / H)); g.scale(w / len * .36, h / H * .9);
-      const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, 'rgba(255,243,220,.95)'); r.addColorStop(1, 'rgba(255,243,220,0)');
-      g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
+    if (ry === 0) lamps(g, w, h, len, H, [[-.62, .125], [0, .19], [.68, .27]].map(([px, r]) => { const k = THREE.MathUtils.clamp(r * 2 / .45, .8, 1.3); return {u: .5 + (px - x) / len, y: 1.15, top: 1.35, k}; }));   // 三座雕件後方，大件光大
     for (let i = 0; i < w * h / 40; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.008)' : 'rgba(0,0,0,.008)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
   });
   plane(len, H, basic({map}), x, H / 2, z, 0, ry);
@@ -69,9 +86,6 @@ function wall(len, x, z, ry) {
 const W = X1 - X0, D = Z1 - Z0, CZ = (Z0 + Z1) / 2;
 wall(W, 0, Z0, 0); wall(W, 0, Z1, Math.PI); wall(D, X0, CZ, Math.PI / 2); wall(D, X1, CZ, -Math.PI / 2);
 plane(W, D, basic({color: 0xbab2a6}), 0, H, CZ, Math.PI / 2);
-for (const z of [-.55, 1.1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(W - .3, .02, .025), basic({color: 0xbdb6aa})); rail.position.set(0, H - .016, z); scene.add(rail);
-  for (let x = -row / 2; x <= row / 2 + .01; x += Math.max(.5, row / 5)) { const can = new THREE.Mesh(new THREE.CylinderGeometry(.022, .028, .08, 12), basic({color: 0xf7f5f0})); can.position.set(x, H - .06, z); scene.add(can);
-    plane(.04, .04, basic({color: 0xfff6dd, map: glow, transparent: true}), x, H - .102, z, Math.PI / 2); } }
 const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
 const floorMap = tex(1024, 887, (g, w, h) => { g.fillStyle = '#b8afa0'; g.fillRect(0, 0, w, h);
   const r = g.createRadialGradient(w / 2, h / 2, h * .1, w / 2, h / 2, w * .65); r.addColorStop(0, 'rgba(255,250,238,.22)'); r.addColorStop(1, 'rgba(55,40,24,.27)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });

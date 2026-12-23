@@ -29,9 +29,28 @@ const AREAS=[
  {name:'浮游',en:'II',view:[-.9,2.9,-22,-11]},
  {name:'長台',en:'III',view:[3.1,-1.2,-90,-11]},
  {name:'相遇',en:'IV',view:[4.6,1,180,-11]}];
+/* 牆上的射燈：跟畫作展室同一套數值與公式，直接算在牆的貼圖上，不影響雕件的明暗 */
+function lamps(g, w, h, len, height, list) {
+  const lin = v => Math.pow(v / 255, 2.2), srgb = v => 255 * Math.pow(Math.min(1, v), 1 / 2.2);
+  const col = [1, .871, .686], cosOut = Math.cos(36 * Math.PI / 180), cosIn = Math.cos(36 * .15 * Math.PI / 180);
+  const small = document.createElement('canvas'); small.width = 512; small.height = 256;
+  const s = small.getContext('2d'), out = s.createImageData(512, 256);
+  const L = list.map(({u, y, top, k}) => { const lx = u * len, ly = top + .4 * k, lz = .6 * k, ax = 0, ay = y - ly, az = -lz, m = Math.hypot(ay, az); return {lx, ly, lz, ax, ay: ay / m, az: az / m, I: 1.15 * k * k}; });
+  const src = g.getImageData(0, 0, w, h).data;
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 512; i++) {
+    const px = (i + .5) / 512 * len, py = height * (1 - (j + .5) / 256); let E = 0;
+    for (const l of L) { const dx = l.lx - px, dy = l.ly - py, d2 = dx * dx + dy * dy + l.lz * l.lz, d = Math.sqrt(d2);
+      const c = (dx * l.ax - dy * l.ay - l.lz * l.az) / d; let t = Math.min(1, Math.max(0, (c - cosOut) / (cosIn - cosOut)));
+      E += l.I / d2 * t * t * (3 - 2 * t) * l.lz / d; }
+    const o = (j * 512 + i) * 4, q = (Math.floor((j + .5) / 256 * h) * w + Math.floor((i + .5) / 512 * w)) * 4;
+    for (let n = 0; n < 3; n++) out.data[o + n] = srgb(lin(src[q + n]) * (.83 + E * col[n] / Math.PI));
+    out.data[o + 3] = 255;
+  }
+  s.putImageData(out, 0, 0); g.drawImage(small, 0, 0, w, h);
+}
 const wallTex=(washes,len)=>tex(2048,512,(g,w,h)=>{g.fillStyle=MOOD?'#ddd6c9':'#efebe3';g.fillRect(0,0,w,h);
   const top=g.createLinearGradient(0,0,0,h);top.addColorStop(0,MOOD?'rgba(70,54,36,.38)':'rgba(120,105,85,.20)');top.addColorStop(.28,'rgba(120,105,85,0)');top.addColorStop(.75,'rgba(120,105,85,0)');top.addColorStop(1,MOOD?'rgba(70,54,36,.16)':'rgba(120,105,85,.08)');g.fillStyle=top;g.fillRect(0,0,w,h);
-  for(const u of washes){g.save();g.translate(u*w,h*.34);g.scale(w/len*1.5,h/H*2);const r=g.createRadialGradient(0,0,0,0,0,1);r.addColorStop(0,MOOD?'rgba(255,242,218,.9)':'rgba(255,251,240,.85)');r.addColorStop(1,'rgba(255,251,240,0)');g.fillStyle=r;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();}
+  lamps(g,w,h,len,H,washes.map(u=>({u,y:1.45,top:1.75,k:1.2})));
   grain(g,w,h,.008);});
 function wall(len,x,z,ry,washes){plane(len,H,basic({map:wallTex(washes,len)}),x,H/2,z,0,ry);
   const n=new THREE.Vector3(Math.sin(ry),0,Math.cos(ry));                 /* 牆腳陰影縫 */
@@ -44,8 +63,6 @@ for(const [x,a,b] of WALLS){const L=b-a,c=(a+b)/2,T=.16,end=a<=Z0?b:a;
   plane(T,H,basic({color:0xd8d2c6}),x,H/2,end,0,end===b?0:Math.PI);
   pool(x,.0045,c,.8,L+.3,0x2a2015,.22,false);}
 plane(14,9,basic({color:MOOD?0xbab2a6:0xe4e0d8}),0,H,0,Math.PI/2);
-for(const z of [-2.6,0,2.6]){mesh(new THREE.BoxGeometry(13.6,.03,.04),basic({color:0xbdb6aa}),0,H-.016,z);
-  for(let x=-6.2;x<=6.2;x+=1.55){mesh(new THREE.CylinderGeometry(.04,.05,.12,12),basic({color:0xf7f5f0}),x,H-.11,z);mesh(new THREE.CircleGeometry(.038,16),basic({color:0xfff6dd}),x,H-.172,z).rotation.x=Math.PI/2;}}
 /* 亮面地板：下面放一份倒影，地板半透明蓋上去 */
 const mirror=new THREE.Group(); mirror.scale.y=-1; scene.add(mirror);
 const floorTex=tex(1024,660,(g,w,h)=>{g.fillStyle=MOOD?'#b8afa0':'#cdc6ba';g.fillRect(0,0,w,h);const r=g.createRadialGradient(w/2,h/2,h*.1,w/2,h/2,w*.6);r.addColorStop(0,'rgba(255,250,238,.22)');r.addColorStop(1,MOOD?'rgba(55,40,24,.27)':'rgba(70,58,40,.16)');g.fillStyle=r;g.fillRect(0,0,w,h);grain(g,w,h,.012);});
@@ -55,9 +72,6 @@ const obstacles=[], slots={}, bobbers=[], hit=[], plates=[];
 const fall=(a,b)=>basic({map:tex(8,256,(g,w,h)=>{const G=g.createLinearGradient(0,0,0,h);G.addColorStop(0,a);G.addColorStop(1,b);g.fillStyle=G;g.fillRect(0,0,w,h);})});
 const FACE=MOOD?[fall('#e7dfd0','#b5ab9b'),fall('#dad1c0','#a79d8d'),basic({color:0xfff4df}),basic({color:0x968d7f}),fall('#efe8da','#bfb5a5'),fall('#ddd4c4','#aaa090')]
   :[0xe4dfd5,0xd6d0c4,0xfaf8f3,0xbdb6a9,0xece8df,0xdbd5ca].map(c=>basic({color:c}));
-const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
-  vertexShader:'varying float v;varying vec3 n,e;void main(){v=uv.y;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=-p.xyz;gl_Position=projectionMatrix*p;}',
-  fragmentShader:'varying float v;varying vec3 n,e;void main(){float f=pow(abs(dot(normalize(n),normalize(e))),2.2);gl_FragColor=vec4(1.,.88,.68,f*v*v*.09);}'});
 function block(w,h,d,x,y,z,ry=0){const m=mesh(new THREE.BoxGeometry(w,h,d),FACE,x,y+h/2,z);m.rotation.y=ry;const r=m.clone();r.position.y=m.position.y;mirror.add(r);return m;}
 const SOLD=new Set(['世界另一邊的思念','我們在不同時光中相遇']);   // 已售出紅點
 function plate(name,x,y,z,ry){const px=900,w=.4,t=tex(w*px,.1*px,(g,W,H)=>{g.fillStyle='#4a443b';g.textAlign='left';g.textBaseline='middle';
@@ -71,14 +85,14 @@ function makeStation(name,room,d){
   const st={name,room,...d}; st.def={x:d.x,z:d.z,h:d.h,a:d.a,s:d.s};
   st.box=mesh(unit,FACE,0,0,0); st.box.userData.name=name; st.ref=st.box.clone(); mirror.add(st.ref);
   st.top=pool(0,0,0,.4,.4,0x2a2015,.3,false);
-  if(MOOD&&!st.base){ st.light=pool(0,.0042,0,2,2,0xffdcae,.3); st.beam=mesh(new THREE.CylinderGeometry(.07,.55,1,32,1,true),beamMat,0,0,0); }
+  if(MOOD&&!st.base){ st.light=pool(0,.0042,0,2,2,0xffdcae,.3); }
   if(!st.base){ st.floor=pool(0,.003,0,1,1,0x2a2015,.34,false); st.ob=[0,0,.3]; obstacles.push(st.ob); }
   plate(name,0,0,0,0); st.plate=plates[plates.length-1];
   slot(name,room,0,0,0,0); stations[name]=st; apply(st); return st; }
 function apply(st){ const a=st.a*DEG, f=[Math.sin(a),Math.cos(a)], y=st.base+st.h;
   for(const m of [st.box,st.ref]){ m.position.set(st.x,st.base+st.h/2,st.z); m.scale.set(st.s,st.h,st.s); m.rotation.y=a; }
   st.top.position.set(st.x,y+.002,st.z);
-  if(st.light){ st.light.position.set(st.x,.0042,st.z); st.beam.position.set(st.x,(H+y)/2,st.z); st.beam.scale.y=H-y; }
+  if(st.light){ st.light.position.set(st.x,.0042,st.z); }
   if(st.floor){ st.floor.position.set(st.x,.003,st.z); st.floor.scale.set(st.s*2.6,st.s*2.6,1); st.ob[0]=st.x; st.ob[1]=st.z; st.ob[2]=st.s*.66; }
   st.plate.position.set(st.x+f[0]*(st.s/2+.003),y-Math.min(.1,st.h/2),st.z+f[1]*(st.s/2+.003)); st.plate.rotation.y=a;
   slots[st.name].pos.set(st.x,y,st.z); slots[st.name].face=a;

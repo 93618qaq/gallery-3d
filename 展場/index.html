@@ -17,7 +17,7 @@ button:hover,button.on{background:#0000000f}
 #load{position:fixed;right:20px;bottom:24px;font:12px sans-serif;opacity:.65}
 #note{position:fixed;left:14px;bottom:8px;font:10px sans-serif;opacity:.45;pointer-events:none}
 @media(max-width:700px){#zone{left:16px;top:14px}#zone b{font-size:20px}#nav{bottom:30px}#dots button{width:28px;padding:8px 0}#load{bottom:88px}}
-</style></head><body data-mood="1"><div style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(38,22,8,.22) 100%)"></div>
+</style><style>#menu{position:fixed;left:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px;font:14px/1.5 "PingFang TC",sans-serif;color:#2f2c28;text-decoration:none}body.near #menu{display:none}#zone{top:70px}@media(max-width:700px){#zone{top:68px}#menu{left:16px;top:calc(14px + env(safe-area-inset-top,0px))}}</style></head><body data-mood="1"><div style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(38,22,8,.22) 100%)"></div>
 <div id="zone"><small></small><b></b></div>
 <button id="back">← 回展場</button>
 <div id="cap"></div>
@@ -26,4 +26,4 @@ button:hover,button.on{background:#0000000f}
 <div id="note">3D 模型與實體作品不完全相同</div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
 <script type="module" src="./gallery.js"></script>
-</body></html>
+<a id="menu" href="../oat/">← 返回選單</a></body></html>

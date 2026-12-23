@@ -12,7 +12,7 @@ button:hover{background:#0000000f}
 #back{position:fixed;left:20px;top:20px;display:none;background:#ffffffd0;border:1px solid #0002}
 #cap{position:fixed;right:20px;top:28px;display:none;font-size:15px;letter-spacing:.1em}
 .near #back,.near #cap{display:block}.near #nav,.near #vignette{display:none}
-#note{position:fixed;left:12px;right:12px;bottom:6px;font:10px sans-serif;opacity:.55;text-align:center;pointer-events:none}#nav{bottom:44px}</style></head><body>
+#note{position:fixed;left:12px;right:12px;bottom:6px;font:10px sans-serif;opacity:.55;text-align:center;pointer-events:none}#nav{bottom:44px}</style><style>#menu{position:fixed;left:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px;font:14px/1.5 "PingFang TC",sans-serif;color:#2f2c28;text-decoration:none}body.near #menu{display:none}</style></head><body>
 <div id="vignette"></div><button id="back">← 回展室</button><div id="cap"></div><div id="nav"></div>
 <div id="note">3D 模型與實體作品不完全相同，細節有多處瑕疵。歡迎到松竹門市現場免費參觀。</div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
@@ -217,4 +217,4 @@ if ($('acrylic')) $('acrylic').onclick = () => { const show = $('acrylic').textC
   for (const {g} of works) for (const m of g.children) if (m.name === 'acrylic') m.visible = show;
   $('acrylic').textContent = '壓克力反光：' + (show ? '開' : '關'); };
 window.hall = {works, enter, leave, renderer};
-</script></body></html>
+</script><a id="menu" href="../oat/">← 返回選單</a></body></html>

@@ -244,7 +244,7 @@ for (const p of PAINTINGS) p.SIZE.depth = 4.5;
 // 畫與框用不受燈影響的材質，顏色就是原照；算圖解析度固定，不會降了回不來。
 const TOUCH = matchMedia('(pointer:coarse)').matches, DEG = Math.PI / 180;
 const renderer = new THREE.WebGLRenderer({antialias: true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 3 : 2)); renderer.setSize(innerWidth, innerHeight);
 document.body.prepend(renderer.domElement);
 const canvas = renderer.domElement, scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9e5dd);
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .03, 40); camera.rotation.order = 'YXZ';

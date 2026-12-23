@@ -59,8 +59,10 @@ const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blendi
   vertexShader:'varying float v;varying vec3 n,e;void main(){v=uv.y;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=-p.xyz;gl_Position=projectionMatrix*p;}',
   fragmentShader:'varying float v;varying vec3 n,e;void main(){float f=pow(abs(dot(normalize(n),normalize(e))),2.2);gl_FragColor=vec4(1.,.88,.68,f*v*v*.09);}'});
 function block(w,h,d,x,y,z,ry=0){const m=mesh(new THREE.BoxGeometry(w,h,d),FACE,x,y+h/2,z);m.rotation.y=ry;const r=m.clone();r.position.y=m.position.y;mirror.add(r);return m;}
+const SOLD=new Set(['世界另一邊的思念','我們在不同時光中相遇']);   // 已售出紅點
 function plate(name,x,y,z,ry){const px=900,w=.4,t=tex(w*px,.1*px,(g,W,H)=>{g.fillStyle='#4a443b';g.textAlign='left';g.textBaseline='middle';
-    g.font=`${.028*px}px "PingFang TC",sans-serif`;g.fillText(name,8,H*.3);g.globalAlpha=.6;g.font=`${.02*px}px "PingFang TC",sans-serif`;g.fillText('宋立',8,H*.72);});
+    g.font=`${.028*px}px "PingFang TC",sans-serif`;g.fillText(name,8,H*.3);
+    if(SOLD.has(name)){const c=g.fillStyle;g.fillStyle='#c8161d';g.beginPath();g.arc(8+g.measureText(name).width+18,H*.3,10,0,7);g.fill();g.fillStyle=c;}g.globalAlpha=.6;g.font=`${.02*px}px "PingFang TC",sans-serif`;g.fillText('宋立',8,H*.72);});
   plates.push(plane(w,.1,basic({map:t,transparent:true,depthWrite:false}),x,y,z,0,ry));}
 const DEG=Math.PI/180;
 function slot(name,room,x,y,z,a){slots[name]={room,pos:new THREE.Vector3(x,y,z),face:a*DEG};}
@@ -146,7 +148,7 @@ pageLink.style.cssText='position:fixed;right:20px;top:66px;display:none;backgrou
 function enter(name){ const s=slots[name], g=groups[name]; if(!g) return; path=[]; const pw=WORKS.find(x=>x.name===name); if(pw){ pageLink.href=pw.dir+'index.html'; pageLink.style.display='block'; } inspecting=name; saved={x:pos.x,z:pos.z,yaw,pitch};
   setRoom(s.room); plates.forEach(p=>p.visible=false); const h=g.userData.size.y, f=new THREE.Vector3(Math.sin(s.face),0,Math.cos(s.face)), c=g.position.clone(); c.y+=h/2;
   camera.position.copy(c).addScaledVector(f,Math.max(.55,h*1.9)*(innerWidth<innerHeight?1.35:1)); camera.position.y+=.1; orbit.target.copy(c); orbit.enabled=true; orbit.update();
-  cap.innerHTML=`${name}<small>宋立・拖曳旋轉，滾輪或雙指縮放</small>`; cap.style.display='block'; back.style.display='block'; nav.style.display='none'; editBtn.style.display='none'; }
+  cap.innerHTML=`${name}${SOLD.has(name)?'<i title="已售出" style="display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#c8161d"></i>':''}<small>宋立・拖曳旋轉，滾輪或雙指縮放</small>`; cap.style.display='block'; back.style.display='block'; nav.style.display='none'; editBtn.style.display='none'; }
 function leave(){ if(!inspecting) return; inspecting=null; pageLink.style.display='none'; orbit.enabled=false; plates.forEach(p=>p.visible=true); Object.assign(pos,{x:saved.x,z:saved.z}); yaw=saved.yaw; pitch=saved.pitch; cap.style.display=back.style.display='none'; nav.style.display='flex'; editBtn.style.display=''; }
 back.onclick=leave;
 

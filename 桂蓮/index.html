@@ -284,6 +284,7 @@ const pool = (x, y, z, w, d, color, opacity, add) => plane(w, d, basic({map: glo
 /* ---------- 掛畫位置 ---------- */
 const HANG = 1.45, GAP = .3, H = 2.7;
 const shortName = p => p.name.split('｜').pop();
+const SOLD = new Set(['育言｜三月桃花開', '桂蓮｜靜候凝香']);   // 已售出（番薯 2026-12-23）
 const row = PAINTINGS.reduce((s, p) => s + p.SIZE.w * .01, 0) + GAP * (PAINTINGS.length - 1);
 const half = Math.max(1.6, (row + 1.1) / 2), aspect = innerWidth / innerHeight;
 const fov = (aspect < 1 ? 74 : 62) * DEG;
@@ -361,6 +362,7 @@ for (const s of slots) {
   const reflection = g.clone(); mirror.add(reflection);
   const name = shortName(p);
   const label = tex(520, 150, c => { c.fillStyle = '#3f392f'; c.textBaseline = 'top'; c.font = '54px "PingFang TC",sans-serif'; c.fillText(name, 6, 8, 508);
+    if (SOLD.has(`${ARTIST}｜${name}`)) { c.fillStyle = '#c8161d'; c.beginPath(); c.arc(Math.min(6 + c.measureText(name).width + 34, 498), 34, 19, 0, 7); c.fill(); c.fillStyle = '#3f392f'; }   // 已售出紅點
     c.globalAlpha = .65; c.font = '34px "PingFang TC",sans-serif'; const size = p.SIZE.artH ? `${p.SIZE.artH} × ${p.SIZE.artW} 公分` : (p.caption || '').match(/參展尺寸 (.+?公分)/)?.[1];
   c.fillText(size ? `${ARTIST}　${size}` : ARTIST, 6, 90); });
   const lp = at.clone().addScaledVector(n, .005)

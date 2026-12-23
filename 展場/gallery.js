@@ -29,28 +29,8 @@ const AREAS=[
  {name:'浮游',en:'II',view:[-.9,2.9,-22,-11]},
  {name:'長台',en:'III',view:[3.1,-1.2,-90,-11]},
  {name:'相遇',en:'IV',view:[4.6,1,180,-11]}];
-/* 牆上的射燈：跟畫作展室同一套數值與公式，直接算在牆的貼圖上，不影響雕件的明暗 */
-function lamps(g, w, h, len, height, list) {
-  const lin = v => Math.pow(v / 255, 2.2), srgb = v => 255 * Math.pow(Math.min(1, v), 1 / 2.2);
-  const col = [1, .871, .686], cosOut = Math.cos(36 * Math.PI / 180), cosIn = Math.cos(36 * .15 * Math.PI / 180);
-  const small = document.createElement('canvas'); small.width = 512; small.height = 256;
-  const s = small.getContext('2d'), out = s.createImageData(512, 256);
-  const L = list.map(({u, y, top, k}) => { const lx = u * len, ly = top + .4 * k, lz = .6 * k, ax = 0, ay = y - ly, az = -lz, m = Math.hypot(ay, az); return {lx, ly, lz, ax, ay: ay / m, az: az / m, I: 1.15 * k * k}; });
-  const src = g.getImageData(0, 0, w, h).data;
-  for (let j = 0; j < 256; j++) for (let i = 0; i < 512; i++) {
-    const px = (i + .5) / 512 * len, py = height * (1 - (j + .5) / 256); let E = 0;
-    for (const l of L) { const dx = l.lx - px, dy = l.ly - py, d2 = dx * dx + dy * dy + l.lz * l.lz, d = Math.sqrt(d2);
-      const c = (dx * l.ax - dy * l.ay - l.lz * l.az) / d; let t = Math.min(1, Math.max(0, (c - cosOut) / (cosIn - cosOut)));
-      E += l.I / d2 * t * t * (3 - 2 * t) * l.lz / d; }
-    const o = (j * 512 + i) * 4, q = (Math.floor((j + .5) / 256 * h) * w + Math.floor((i + .5) / 512 * w)) * 4;
-    for (let n = 0; n < 3; n++) out.data[o + n] = srgb(lin(src[q + n]) * (.83 + E * col[n] / Math.PI));
-    out.data[o + 3] = 255;
-  }
-  s.putImageData(out, 0, 0); g.drawImage(small, 0, 0, w, h);
-}
-const wallTex=(washes,len)=>tex(2048,512,(g,w,h)=>{g.fillStyle=MOOD?'#ddd6c9':'#efebe3';g.fillRect(0,0,w,h);
+const wallTex=(washes,len)=>tex(2048,512,(g,w,h)=>{g.fillStyle=MOOD?'#cbc3b5':'#efebe3';g.fillRect(0,0,w,h);
   const top=g.createLinearGradient(0,0,0,h);top.addColorStop(0,MOOD?'rgba(70,54,36,.38)':'rgba(120,105,85,.20)');top.addColorStop(.28,'rgba(120,105,85,0)');top.addColorStop(.75,'rgba(120,105,85,0)');top.addColorStop(1,MOOD?'rgba(70,54,36,.16)':'rgba(120,105,85,.08)');g.fillStyle=top;g.fillRect(0,0,w,h);
-  lamps(g,w,h,len,H,washes.map(u=>({u,y:1.45,top:1.75,k:1.2})));
   grain(g,w,h,.008);});
 function wall(len,x,z,ry,washes){plane(len,H,basic({map:wallTex(washes,len)}),x,H/2,z,0,ry);
   const n=new THREE.Vector3(Math.sin(ry),0,Math.cos(ry));                 /* 牆腳陰影縫 */
@@ -118,7 +98,7 @@ words([['相　遇',.1,.04,.85]],.6,.2,4.65,2.15,4.49,Math.PI);
 scene.add(new THREE.HemisphereLight(0xfffaf2,MOOD?0x8f806a:0xb5a996,MOOD?1.45:1.9));
 const spots=MOOD?Array.from({length:5},()=>{const l=new THREE.SpotLight(0xffdcaa,0,0,.3,.8,2);scene.add(l,l.target);return l;}):[];
 function aim(){ const here=Object.values(stations).filter(st=>st.room===room);
-  spots.forEach((l,k)=>{const st=here[k]; if(!st){l.intensity=0;return;} const t=slots[st.name]; l.position.set(t.pos.x+Math.sin(t.face)*.75,t.pos.y+1.5,t.pos.z+Math.cos(t.face)*.75); l.target.position.copy(t.pos).y+=.15; l.intensity=5.5;}); }
+  spots.forEach((l,k)=>{const st=here[k]; if(!st){l.intensity=0;return;} const t=slots[st.name]; l.position.set(t.pos.x,t.pos.y+1.5,t.pos.z); l.target.position.copy(t.pos); l.intensity=7;}); }
 
 const key=new THREE.DirectionalLight(0xfff3e2,.9); camera.add(key,key.target); key.position.set(.7,.9,.5); key.target.position.set(0,0,-2); scene.add(camera);
 let room=-1;

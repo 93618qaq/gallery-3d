@@ -98,7 +98,7 @@ words([['相　遇',.1,.04,.85]],.6,.2,4.65,2.15,4.49,Math.PI);
 scene.add(new THREE.HemisphereLight(0xfffaf2,MOOD?0x8f806a:0xb5a996,MOOD?1.45:1.9));
 const spots=MOOD?Array.from({length:5},()=>{const l=new THREE.SpotLight(0xffdcaa,0,0,.3,.8,2);scene.add(l,l.target);return l;}):[];
 function aim(){ const here=Object.values(stations).filter(st=>st.room===room);
-  spots.forEach((l,k)=>{const st=here[k]; if(!st){l.intensity=0;return;} const t=slots[st.name]; l.position.set(t.pos.x,t.pos.y+1.5,t.pos.z); l.target.position.copy(t.pos); l.intensity=7;}); }
+  spots.forEach((l,k)=>{const st=here[k]; if(!st){l.intensity=0;return;} const t=slots[st.name]; l.position.set(t.pos.x,t.pos.y+1.5,t.pos.z); l.target.position.copy(t.pos); l.intensity=13;}); }
 
 const key=new THREE.DirectionalLight(0xfff3e2,.9); camera.add(key,key.target); key.position.set(.7,.9,.5); key.target.position.set(0,0,-2); scene.add(camera);
 let room=-1;

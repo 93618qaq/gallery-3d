@@ -73,7 +73,7 @@ plane(W, D, basic({map: floorMap, transparent: true, opacity: .86, depthWrite: f
 
 /* ---------- 雕件 ---------- */
 renderer.localClippingEnabled = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb4aca2, 2.2));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb4aca2, 1.9));
 { const key = new THREE.DirectionalLight(0xffffff, .7); key.position.set(.5, 1, .8); scene.add(key); }
 const shadow = tex(256, 256, g => { g.filter = 'blur(14px)'; g.fillStyle = '#000'; g.fillRect(40, 40, 176, 176); });
 const works = [], hits = [], labels = [], T = THREE;
@@ -82,7 +82,7 @@ async function addPiece(name, x, ry, radius, low, load) {
   const group = new THREE.Group(); group.position.set(x, TOP, 0); group.rotation.y = ry; group.updateMatrixWorld();
   const place = await load(group, group.matrixWorld.clone().invert()); scene.add(group);
   addPedestal(scene, {top: new THREE.Vector3(x, TOP - .0004, 0), radius});
-  { const l = new THREE.SpotLight(0xffe6bd, 5, 0, Math.atan((radius + .12) / 1.5), .8, 2); l.position.set(x, TOP + 1.5, 0); l.target.position.set(x, TOP, 0); scene.add(l, l.target); }   // 燈在雕件正頭頂往下照
+  { const l = new THREE.SpotLight(0xffe6bd, 11, 0, Math.atan((radius + .12) / 1.5), .8, 2); l.position.set(x, TOP + 1.5, 0); l.target.position.set(x, TOP, 0); scene.add(l, l.target); }   // 燈在雕件正頭頂往下照
   const top = place.max[1];
   pool(x, .004, 0, radius * 6, radius * 6, 0xffdcae, .3, true);
   const label = tex(520, 150, c => { c.fillStyle = '#3f392f'; c.textAlign = 'center'; c.textBaseline = 'top'; c.font = '54px "PingFang TC",sans-serif'; c.fillText(name, 260, 8, 508);

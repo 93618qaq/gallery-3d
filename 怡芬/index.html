@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>怡芬・3D展間</title>
+<title>陳怡芬・3D展間</title>
 <style>
 html,body{margin:0;height:100%;background:#ece8e0;overflow:hidden;font-family:"PingFang TC","Noto Sans TC",sans-serif;color:#2f2c28}
 canvas{display:block;touch-action:none}
@@ -116,6 +116,7 @@ const pool = (x, y, z, w, d, color, opacity, add) => plane(w, d, basic({map: glo
 
 /* ---------- 掛畫位置 ---------- */
 const HANG = 1.45, GAP = .3, H = 2.7;
+const DISPLAY = ({桂蓮: '張桂蓮', 怡芬: '陳怡芬', 育言: '蔡育言', 江宇: '馮慧中（江宇）'})[ARTIST] || ARTIST;   // 對外名字照松風閣官網（番薯 2026-12-23）
 const shortName = p => p.name.split('｜').pop();
 const row = PAINTINGS.reduce((s, p) => s + p.SIZE.w * .01, 0) + GAP * (PAINTINGS.length - 1);
 const half = Math.max(1.6, (row + 1.1) / 2), aspect = innerWidth / innerHeight;
@@ -195,7 +196,7 @@ for (const s of slots) {
   const name = shortName(p);
   const label = tex(520, 150, c => { c.fillStyle = '#3f392f'; c.textBaseline = 'top'; c.font = '54px "PingFang TC",sans-serif'; c.fillText(name, 6, 8, 508);
     c.globalAlpha = .65; c.font = '34px "PingFang TC",sans-serif'; const size = p.SIZE.artH ? `${p.SIZE.artH} × ${p.SIZE.artW} 公分` : (p.caption || '').match(/參展尺寸 (.+?公分)/)?.[1];
-  c.fillText(size ? `${ARTIST}　${size}` : ARTIST, 6, 90); });
+  c.fillText(size ? `${DISPLAY}　${size}` : DISPLAY, 6, 90); });
   const lp = at.clone().addScaledVector(n, .005)
   plane(.2, .058, basic({map: label, transparent: true, depthWrite: false}), lp.x, HANG - p.SIZE.h * .005 - .08, lp.z, 0, s.ry);
   pool(at.x + n.x * .5, .004, at.z + n.z * .5, 1.3, 1.1, 0xffdcae, .26, true);
@@ -203,7 +204,7 @@ for (const s of slots) {
   hit.position.copy(g.position); hit.rotation.y = s.ry; scene.add(hit);
   const work = {name, g, n, w: dw, h: dh}; hit.userData.work = work; works.push(work); hits.push(hit);
 }
-{ const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText(ARTIST, 8, 30);
+{ const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText(DISPLAY, 8, 30, 880);
     g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText(`畫作${{2: '兩', 5: '五', 6: '六', 8: '八', 11: '十一'}[PAINTINGS.length] || PAINTINGS.length}件`, 10, 200); });
   plane(.8, .267, basic({map: title, transparent: true, depthWrite: false}), 0, 2.08, Z0 + .006); }
 
@@ -223,7 +224,7 @@ function frameWork() {
   orbit.target.copy(c); const a = Math.atan2(inspecting.n.x, inspecting.n.z); orbit.minAzimuthAngle = a - 65 * DEG; orbit.maxAzimuthAngle = a + 65 * DEG; orbit.update();
 }
 function enter(work) { if (!inspecting) saved = {x: pos.x, z: pos.z, yaw, pitch}; inspecting = work; path = null; orbit.enabled = true; frameWork();
-  $('cap').textContent = ARTIST + '｜' + work.name; document.body.classList.add('near'); }
+  $('cap').textContent = DISPLAY + '｜' + work.name; document.body.classList.add('near'); }
 function leave() { if (!inspecting) return; inspecting = null; orbit.enabled = false; pos.x = saved.x; pos.z = saved.z; yaw = saved.yaw; pitch = saved.pitch; document.body.classList.remove('near'); }
 $('back').onclick = leave;
 for (const work of [...works]) { const b = document.createElement('button'); b.textContent = work.name; b.onclick = () => enter(work); $('nav').appendChild(b); }

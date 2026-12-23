@@ -1,0 +1,220 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>林虹妤・3D展間</title>
+<style>
+html,body{margin:0;height:100%;background:#ece8e0;overflow:hidden;font-family:"PingFang TC","Noto Sans TC",sans-serif;color:#2f2c28}
+canvas{display:block;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(38,22,8,.16) 100%)}
+button{background:none;border:0;color:#2f2c28;font:14px "PingFang TC",sans-serif;cursor:pointer;padding:8px 12px;border-radius:30px;white-space:nowrap}
+button:hover{background:#0000000f}
+#nav::-webkit-scrollbar{display:none}
+#nav{scrollbar-width:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 32px);overflow-x:auto;background:#ffffffd0;border:1px solid #0000001a;border-radius:40px;padding:5px 8px}
+#back{position:fixed;left:20px;top:20px;display:none;background:#ffffffd0;border:1px solid #0002}
+#cap{position:fixed;right:20px;top:28px;display:none;font-size:15px;letter-spacing:.1em}
+.near #back,.near #cap{display:block}.near #nav,.near #vignette{display:none}
+#note{position:fixed;left:12px;right:12px;bottom:6px;font:10px sans-serif;opacity:.55;text-align:center;pointer-events:none}#nav{bottom:44px}</style></head><body>
+<div id="vignette"></div><button id="back">← 回展室</button><div id="cap"></div><div id="nav"></div>
+<div id="note">3D 模型與實體作品不完全相同，細節有多處瑕疵。歡迎到松竹門市現場免費參觀。</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/OrbitControls.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {addPedestal} from './viewer.js';
+const ARTIST = '林虹妤', PAINTINGS = [];
+// 照謝志康樣板的共用展室程式；房間大小依件數與畫寬。
+// 謝志康樣板展室：宋立暖光版的外殼（暖白牆、亮面淺灰地板、柔光束），畫作掛牆。
+// 畫與框用不受燈影響的材質，顏色就是原照；算圖解析度固定，不會降了回不來。
+const TOUCH = matchMedia('(pointer:coarse)').matches, DEG = Math.PI / 180;
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+const canvas = renderer.domElement, scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9e5dd);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .03, 40); camera.rotation.order = 'YXZ';
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t; }
+const basic = o => new THREE.MeshBasicMaterial(o);
+function plane(w, h, mat, x, y, z, rx = 0, ry = 0, parent = scene) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); parent.add(m); return m; }
+const glow = tex(256, 256, g => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, '#fff');
+  r.addColorStop(.45, 'rgba(255,255,255,.42)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); });
+const pool = (x, y, z, w, d, color, opacity, add) => plane(w, d, basic({map: glow, color, transparent: true, opacity, depthWrite: false,
+  blending: add ? THREE.AdditiveBlending : THREE.NormalBlending}), x, y, z, -Math.PI / 2);
+
+/* ---------- 展台位置 ---------- */
+const HANG = 1.0, H = 2.7, TOP = .70, aspect = innerWidth / innerHeight;
+const half = 1.75, X0 = -half, X1 = half, Z0 = -1.25;
+const fovNow = (aspect < 1 ? 74 : 62) * DEG;
+const distance = THREE.MathUtils.clamp(2.15 / (2 * Math.tan(fovNow / 2) * aspect), 1.75, 3.8);
+const Z1 = distance + .6, row = 1.9, slots = [];
+
+/* ---------- 牆、地、天花 ---------- */
+function wall(len, x, z, ry) {
+  const n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), t = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
+  const washes = slots.filter(s => s.ry === ry).map(s => .5 + ((s.pos[0] - x) * t.x + (s.pos[2] - z) * t.z) / len);
+  const map = tex(2048, 1024, (g, w, h) => {
+    g.fillStyle = '#ddd6c9'; g.fillRect(0, 0, w, h);
+    const top = g.createLinearGradient(0, 0, 0, h); top.addColorStop(0, 'rgba(70,54,36,.34)'); top.addColorStop(.3, 'rgba(120,105,85,0)');
+    top.addColorStop(.75, 'rgba(120,105,85,0)'); top.addColorStop(1, 'rgba(70,54,36,.16)'); g.fillStyle = top; g.fillRect(0, 0, w, h);
+    for (const u of washes) { g.save(); g.translate(u * w, h * (1 - (HANG + .22) / H)); g.scale(w / len * .36, h / H * .9);
+      const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, 'rgba(255,243,220,.95)'); r.addColorStop(1, 'rgba(255,243,220,0)');
+      g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
+    for (let i = 0; i < w * h / 40; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.008)' : 'rgba(0,0,0,.008)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  });
+  plane(len, H, basic({map}), x, H / 2, z, 0, ry);
+  plane(len, .022, basic({color: 0xbab3a6}), x + n.x * .003, .014, z + n.z * .003, 0, ry);
+}
+const W = X1 - X0, D = Z1 - Z0, CZ = (Z0 + Z1) / 2;
+wall(W, 0, Z0, 0); wall(W, 0, Z1, Math.PI); wall(D, X0, CZ, Math.PI / 2); wall(D, X1, CZ, -Math.PI / 2);
+plane(W, D, basic({color: 0xbab2a6}), 0, H, CZ, Math.PI / 2);
+for (const z of [-.55, 1.1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(W - .3, .02, .025), basic({color: 0xbdb6aa})); rail.position.set(0, H - .016, z); scene.add(rail);
+  for (let x = -row / 2; x <= row / 2 + .01; x += Math.max(.5, row / 5)) { const can = new THREE.Mesh(new THREE.CylinderGeometry(.022, .028, .08, 12), basic({color: 0xf7f5f0})); can.position.set(x, H - .06, z); scene.add(can);
+    plane(.04, .04, basic({color: 0xfff6dd, map: glow, transparent: true}), x, H - .102, z, Math.PI / 2); } }
+const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
+const floorMap = tex(1024, 887, (g, w, h) => { g.fillStyle = '#b8afa0'; g.fillRect(0, 0, w, h);
+  const r = g.createRadialGradient(w / 2, h / 2, h * .1, w / 2, h / 2, w * .65); r.addColorStop(0, 'rgba(255,250,238,.22)'); r.addColorStop(1, 'rgba(55,40,24,.27)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+plane(W, D, basic({map: floorMap, transparent: true, opacity: .86, depthWrite: false}), 0, 0, CZ, -Math.PI / 2).renderOrder = -1;
+
+/* ---------- 雕件 ---------- */
+renderer.localClippingEnabled = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb4aca2, 2.6));
+{ const key = new THREE.DirectionalLight(0xffffff, .7); key.position.set(.5, 1, .8); scene.add(key); }
+const shadow = tex(256, 256, g => { g.filter = 'blur(14px)'; g.fillStyle = '#000'; g.fillRect(40, 40, 176, 176); });
+const works = [], hits = [], labels = [], T = THREE;
+let wallTitle;
+async function addPiece(name, x, ry, radius, low, load) {
+  const group = new THREE.Group(); group.position.set(x, TOP, 0); group.rotation.y = ry; group.updateMatrixWorld();
+  const place = await load(group, group.matrixWorld.clone().invert()); scene.add(group);
+  addPedestal(scene, {top: new THREE.Vector3(x, TOP - .0004, 0), radius});
+  const top = place.max[1];
+  pool(x, .004, 0, radius * 6, radius * 6, 0xffdcae, .3, true);
+  const label = tex(520, 150, c => { c.fillStyle = '#3f392f'; c.textAlign = 'center'; c.textBaseline = 'top'; c.font = '54px "PingFang TC",sans-serif'; c.fillText(name, 260, 8, 508);
+    c.globalAlpha = .65; c.font = '34px "PingFang TC",sans-serif'; c.fillText('林虹妤', 260, 90); });
+  labels.push(plane(Math.min(.2, radius * 1.45), Math.min(.2, radius * 1.45) * 150 / 520, basic({map: label, transparent: true, depthWrite: false}), x, TOP - .13, radius + .004));
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(radius * 2, top + .5, radius * 2), basic({visible: false}));
+  hit.position.set(x, TOP + top / 2 - .2, 0); scene.add(hit);
+  const work = {name, g: group, n: new THREE.Vector3(0, 0, 1), w: radius * 2, h: top, low}; hit.userData.work = work; works.push(work); hits.push(hit);
+}
+
+await addPiece("星星天使", -0.62, -0.1, 0.125, 0.13, async (scene, pieceInv) => {
+const place = await (await fetch('./models/a.json', { cache: 'no-store' })).json();
+const gltf = await new GLTFLoader().loadAsync('./models/a.glb');
+const model = gltf.scene;
+new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
+// 石座底面以下（掃到的木凳倒影）只在顯示時裁掉，模型檔維持原樣
+const cut = [new T.Plane(new T.Vector3(0, 1, 0), -TOP)];
+model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setScalar(1.45);
+  if (o.material.map) o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
+scene.add(model);
+  return place;
+});
+await addPiece("藍鳥與飛翔女孩", 0, 3.14159265, 0.19, 0.16, async (scene, pieceInv) => {
+const place = await (await fetch('./models/b.json', { cache: 'no-store' })).json();
+const gltf = await new GLTFLoader().loadAsync('./models/b.glb');
+const model = gltf.scene;
+new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
+// 石盤以下（展場墊的木板）只在顯示時裁掉，模型檔維持原樣
+const cut = [new T.Plane(new T.Vector3(0, 1, 0), -TOP)];
+model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setScalar(1.18);
+  // 石盤外圈殘留的墊板膠帶碎片：只在顯示時不畫
+  o.material.onBeforeCompile = sh => {
+    sh.uniforms.pieceInv = { value: pieceInv };
+    sh.uniforms.disc = { value: place.disc };
+    sh.vertexShader = 'uniform mat4 pieceInv;\nvarying vec3 vW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vW = (pieceInv * modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float disc;\nvarying vec3 vW;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (vW.y < .06 && length(vW.xz) > disc + .006) discard;');
+  };
+  if (o.material.map) o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
+scene.add(model);
+// 小白鳥的細鐵絲重建時斷掉一截：番薯 2026-12-22 同意，只在頁面上補一段細線接回洞口（不是掃描實物，模型檔沒改）
+const fix = new T.CatmullRomCurve3([[.0042, .279, -.0106], [.0055, .267, -.0106], [.0074, .244, -.0107], [.0112, .211, -.0107]].map(q => new T.Vector3(...q)));
+scene.add(new T.Mesh(new T.TubeGeometry(fix, 32, .00133, 10), new T.MeshLambertMaterial({ color: 0x342f18 })));
+  return place;
+});
+await addPiece("白鳥與森林", 0.68, 0, 0.27, 0.165, async (scene, pieceInv) => {
+const place = await (await fetch('./models/c.json', { cache: 'no-store' })).json();
+const gltf = await new GLTFLoader().loadAsync('./models/c.glb');
+const model = gltf.scene;
+new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
+// 木座底面以下（拍攝用的木凳桌面）只在顯示時裁掉，模型檔維持原樣
+const cut = [new T.Plane(new T.Vector3(0, 1, 0), -TOP)];
+model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setScalar(1.05);
+  // 木凳桌面不是完全平：再照實際起伏（二次曲面）裁掉桌面，只影響顯示
+  o.material.onBeforeCompile = sh => {
+    sh.uniforms.pieceInv = { value: pieceInv };
+    sh.uniforms.surf = { value: place.surf };
+    sh.vertexShader = 'uniform mat4 pieceInv;\nvarying vec3 vW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vW = (pieceInv * modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float surf[15];\nvarying vec3 vW;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      float sy = 0.0; int k = 0;
+      for (int d = 0; d < 5; d++) for (int i = 0; i <= d; i++) { float t = 1.0; for (int a = 0; a < i; a++) t *= vW.x; for (int a = 0; a < d - i; a++) t *= vW.z; sy += surf[k++] * t; }
+      if (vW.y < sy + .022) discard;`);
+  };
+  if (o.material.map) o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
+scene.add(model);
+  return place;
+});
+{ const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.textAlign = 'center'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText('林虹妤', 450, 30);
+    g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText('雕件三件', 450, 200); });
+  wallTitle = plane(1.0, .333, basic({map: title, transparent: true, depthWrite: false}), 0, 1.75, Z0 + .006); }
+
+/* ---------- 走動 ---------- */
+const HOME = {x: 0, z: distance, yaw: 0, pitch: -Math.atan2(.55, distance)};
+const pos = new THREE.Vector3(HOME.x, 1.5, HOME.z); let yaw = HOME.yaw, pitch = HOME.pitch, path = null, inspecting = null, saved = null;
+const PAD = .3, inX = x => THREE.MathUtils.clamp(x, X0 + PAD, X1 - PAD), inZ = z => THREE.MathUtils.clamp(z, Z0 + PAD, Z1 - PAD);
+const orbit = new OrbitControls(camera, canvas); orbit.enabled = false; orbit.enableDamping = true; orbit.enablePan = false;
+orbit.minDistance = .25; orbit.maxDistance = 2.4; orbit.minPolarAngle = 20 * DEG;
+const $ = id => document.getElementById(id);
+function fit(work) {   // 讓整件畫連同下方作品名，在直式、橫式畫面都放得下
+  const t = Math.tan(camera.fov * DEG / 2);
+  return Math.max((work.h + .1) * 1.35 / (2 * t), work.w * 1.25 / (2 * t * camera.aspect), .4);
+}
+function frameWork() {
+  const {g, h, w, n} = inspecting, c = new THREE.Vector3(g.position.x, TOP + h * .5, 0);
+  const d = fit(inspecting);
+  camera.position.copy(c).addScaledVector(n, d * Math.cos(16 * DEG)); camera.position.y += d * Math.sin(16 * DEG);
+  orbit.target.copy(c); orbit.minAzimuthAngle = -Infinity; orbit.maxAzimuthAngle = Infinity; keepAbove(); orbit.update();
+}
+function keepAbove() {
+  if (!inspecting) return;
+  const d = camera.position.distanceTo(orbit.target);
+  orbit.maxPolarAngle = Math.min(88 * DEG, Math.acos(THREE.MathUtils.clamp((TOP + inspecting.low - orbit.target.y) / d, -1, 1)));
+}
+function enter(work) { if (!inspecting) saved = {x: pos.x, z: pos.z, yaw, pitch}; inspecting = work; path = null; orbit.enabled = true; frameWork();
+  $('cap').textContent = ARTIST + '｜' + work.name; document.body.classList.add('near'); wallTitle.visible = false; labels.forEach(l => l.visible = false); }
+function leave() { if (!inspecting) return; inspecting = null; orbit.enabled = false; pos.x = saved.x; pos.z = saved.z; yaw = saved.yaw; pitch = saved.pitch; document.body.classList.remove('near'); wallTitle.visible = true; labels.forEach(l => l.visible = true); }
+$('back').onclick = leave;
+for (const work of [...works]) { const b = document.createElement('button'); b.textContent = work.name; b.onclick = () => enter(work); $('nav').appendChild(b); }
+const keys = {}; let drag = null; const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Escape') leave(); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => keys[e.code] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false; drag = null; });
+canvas.addEventListener('pointerdown', e => { if (inspecting) return; drag = {x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY}; canvas.setPointerCapture(e.pointerId); });
+// 拖曳方向與原展場相同：往右拖看右邊
+canvas.addEventListener('pointermove', e => { if (!drag || inspecting) return; yaw -= (e.clientX - drag.x) * .0042; pitch = THREE.MathUtils.clamp(pitch - (e.clientY - drag.y) * .0032, -.7, .55); drag.x = e.clientX; drag.y = e.clientY; path = null; });
+canvas.addEventListener('pointercancel', () => drag = null);
+canvas.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || inspecting || Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 7) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObjects(hits)[0]; if (h) { enter(h.object.userData.work); return; }
+  const t = -ray.ray.origin.y / ray.ray.direction.y; if (t > 0 && t < 9) { const p = ray.ray.at(t, new THREE.Vector3()); path = {x: inX(p.x), z: inZ(p.z)}; } });
+canvas.addEventListener('wheel', e => { if (inspecting) return; e.preventDefault(); path = null; const s = -Math.sign(e.deltaY) * Math.min(.2, Math.abs(e.deltaY) * .002);
+  pos.x = inX(pos.x - Math.sin(yaw) * s); pos.z = inZ(pos.z - Math.cos(yaw) * s); }, {passive: false});
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 74 : 62; camera.updateProjectionMatrix(); if (inspecting) frameWork(); }
+addEventListener('resize', resize); resize();
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (inspecting) { keepAbove(); orbit.update(); }
+  else {
+    const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+    yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 1.8 * dt;
+    if (f || s) { path = null; const v = 1.5 * dt; pos.x = inX(pos.x + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * v); pos.z = inZ(pos.z + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * v); }
+    if (path) { const k = 1 - Math.exp(-3 * dt); pos.x += (path.x - pos.x) * k; pos.z += (path.z - pos.z) * k; if (Math.hypot(path.x - pos.x, path.z - pos.z) < .03) path = null; }
+    camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0);
+  }
+  renderer.render(scene, camera);
+});
+if ($('acrylic')) $('acrylic').onclick = () => { const show = $('acrylic').textContent.endsWith('關');
+  for (const {g} of works) for (const m of g.children) if (m.name === 'acrylic') m.visible = show;
+  $('acrylic').textContent = '壓克力反光：' + (show ? '開' : '關'); };
+window.hall = {works, enter, leave, renderer};
+</script></body></html>

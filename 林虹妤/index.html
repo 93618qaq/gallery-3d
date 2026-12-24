@@ -12,7 +12,7 @@ button:hover{background:#0000000f}
 #back{position:fixed;left:20px;top:20px;display:none;background:#ffffffd0;border:1px solid #0002}
 #cap{position:fixed;right:20px;top:28px;display:none;font-size:15px;letter-spacing:.1em}
 .near #back,.near #cap{display:block}.near #nav,.near #vignette{display:none}
-#note{position:fixed;left:12px;right:12px;bottom:6px;font:10px sans-serif;opacity:.55;text-align:center;pointer-events:none}#nav{bottom:44px}</style><style>#menu{position:fixed;left:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px;font:14px/1.5 "PingFang TC",sans-serif;color:#2f2c28;text-decoration:none}body.near #menu{display:none}</style></head><body>
+#note{position:fixed;left:12px;right:12px;bottom:6px;font:10px sans-serif;opacity:.55;text-align:center;pointer-events:none}#nav{bottom:44px}</style><style>#menu{position:fixed;left:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px;font:14px/1.5 "PingFang TC",sans-serif;color:#2f2c28;text-decoration:none}body.near #menu{display:none}</style><style>#nav{flex-wrap:wrap;justify-content:center;width:max-content;border-radius:24px}#cap{background:#ffffffd0;border-radius:30px;padding:6px 14px;top:22px}</style></head><body>
 <div id="vignette"></div><button id="back">← 回展室</button><div id="cap"></div><div id="nav"></div>
 <div id="note">3D 模型與實體作品不完全相同，細節有多處瑕疵。歡迎到松竹門市現場免費參觀。</div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
@@ -93,7 +93,7 @@ async function addPiece(name, x, ry, radius, low, load) {
   const work = {name, g: group, n: new THREE.Vector3(0, 0, 1), w: radius * 2, h: top, low}; hit.userData.work = work; works.push(work); hits.push(hit);
 }
 
-await addPiece("靜靜的守夜", -0.62, -0.1, 0.125, 0.13, async (scene, pieceInv) => {
+await addPiece("靜靜的守夜", -0.885, -0.1, 0.125, 0.13, async (scene, pieceInv) => {
 const place = await (await fetch('./models/a.json', { cache: 'no-store' })).json();
 const gltf = await new GLTFLoader().loadAsync('./models/a.glb');
 const model = gltf.scene;
@@ -105,7 +105,19 @@ model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.materia
 scene.add(model);
   return place;
 });
-await addPiece("向著天空", 0, 3.14159265, 0.19, 0.16, async (scene, pieceInv) => {
+await addPiece("今天的我如此可愛", -0.436, 0, 0.124, 0.12, async (scene, pieceInv) => {
+const place = await (await fetch('./models/d.json', { cache: 'no-store' })).json();
+const gltf = await new GLTFLoader().loadAsync('./models/d.glb');
+const model = gltf.scene;
+new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
+// 雲座底緣帶到一圈木盤色：整件往展台裡沉 0.9 公分蓋住，模型檔不改
+model.position.y -= .009;
+model.traverse(o => { if (o.isMesh) { o.material.side = T.DoubleSide; o.material.color.setScalar(1.18);
+  if (o.material.map) o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
+scene.add(model);
+  return place;
+});
+await addPiece("向著天空", 0.078, 3.14159265, 0.19, 0.16, async (scene, pieceInv) => {
 const place = await (await fetch('./models/b.json', { cache: 'no-store' })).json();
 const gltf = await new GLTFLoader().loadAsync('./models/b.glb');
 const model = gltf.scene;
@@ -127,7 +139,7 @@ const fix = new T.CatmullRomCurve3([[.0042, .279, -.0106], [.0055, .267, -.0106]
 scene.add(new T.Mesh(new T.TubeGeometry(fix, 32, .00133, 10), new T.MeshLambertMaterial({ color: 0x342f18 })));
   return place;
 });
-await addPiece("花園", 0.68, 0, 0.27, 0.165, async (scene, pieceInv) => {
+await addPiece("花園", 0.738, 0, 0.27, 0.165, async (scene, pieceInv) => {
 const place = await (await fetch('./models/c.json', { cache: 'no-store' })).json();
 const gltf = await new GLTFLoader().loadAsync('./models/c.glb');
 const model = gltf.scene;
@@ -150,7 +162,7 @@ scene.add(model);
   return place;
 });
 { const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.textAlign = 'center'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText('林虹妤', 450, 30);
-    g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText('雕件三件', 450, 200); });
+    g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText('雕件四件', 450, 200); });
   wallTitle = plane(1.0, .333, basic({map: title, transparent: true, depthWrite: false}), 0, 1.75, Z0 + .006); }
 
 /* ---------- 走動 ---------- */

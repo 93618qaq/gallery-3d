@@ -3203,8 +3203,7 @@ function artistView(artist, works) {
 
 function todoView(works) {
   const open = works.filter(row => row.state !== "做好了");
-  const nodes = [element("h2", "還沒做的", "section"), element("p", "你改了狀態，這裡會跟著變。", "lead"),
-    element("p", "另有 " + unlistedCount(works) + " 件還沒有名單，下面列不出來。", "lead")];
+  const nodes = [element("h2", "還沒做的", "section"), element("p", "你改了狀態，這裡會跟著變。", "lead")];
   const matches = open;
   for (const artist of data.artists) {
     const rows = matches.filter(row => row.artist === artist.name)
@@ -3224,7 +3223,15 @@ function todoView(works) {
     }
     nodes.push(list);
   }
-  if (!matches.length) nodes.push(element("p", "這一項沒有還沒做的作品。", "lead"));
+  // 只有件數、還沒有作品名的藝術家也要列出來。
+  let unnamed = 0;
+  for (const artist of data.artists) {
+    const missing = (parseInt(artist.workCount, 10) || 0) - works.filter(row => row.artist === artist.name).length;
+    if (missing <= 0) continue;
+    unnamed += missing;
+    nodes.push(element("h3", artist.name + "（" + missing + " 件）"), element("p", "還沒有作品名單。", "lead"));
+  }
+  if (!matches.length && !unnamed) nodes.push(element("p", "這一項沒有還沒做的作品。", "lead"));
   return nodes;
 }
 

@@ -261,7 +261,7 @@ const LAMP = {above: .4, front: .6, power: 1.15, angle: 36, soft: .85, base: .83
 scene.add(new THREE.AmbientLight(0xffffff, Math.PI * LAMP.base));
 for (const s of slots) { const n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), top = s.pos[1] + s.p.SIZE.h * .005;
   const k = THREE.MathUtils.clamp(s.p.SIZE.w / 60, .8, 2);   // 光的大小跟著畫寬：燈的距離一起放大，亮度補 k²
-  const l = new THREE.SpotLight(0xfff0d8, LAMP.power * k * k, 0, LAMP.angle * Math.PI / 180, LAMP.soft, 2);
+  const l = new THREE.SpotLight(0xfff8f0, LAMP.power * k * k, 0, LAMP.angle * Math.PI / 180, LAMP.soft, 2);
   l.position.set(s.pos[0], top + LAMP.above * k, s.pos[2]).addScaledVector(n, LAMP.front * k); l.target.position.set(...s.pos); scene.add(l, l.target); }
 const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
 const floorMap = tex(1024, 887, (g, w, h) => { g.fillStyle = '#b8afa0'; g.fillRect(0, 0, w, h);
@@ -299,7 +299,7 @@ for (const s of slots) {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 4));
     const seam = b.part === 'seam';
     geo.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({map: b.tex === 'white' ? null : texture(b.tex), vertexColors: true, side: THREE.DoubleSide, transparent: seam, depthWrite: !seam});
-    g.add(new THREE.Mesh(geo, mat));
+    const mesh = new THREE.Mesh(geo, mat); if (b.tex === 'art' && b.part === 'art') { const k = THREE.MathUtils.clamp(p.SIZE.w / 60, .8, 2), ly = p.SIZE.h * .005 + LAMP.above * k, lz = LAMP.front * k - (depth * .01 + .004), d2 = ly * ly + lz * lz; mat.color.setScalar(1 / (LAMP.base + LAMP.power * k * k * (lz / Math.sqrt(d2)) / (Math.PI * d2))); geo.computeBoundingBox(); const y0 = geo.boundingBox.min.y, span = geo.boundingBox.max.y - y0, P = geo.attributes.position, C = geo.attributes.color; for (let i = 0; i < P.count; i++) { const f = .82 + .36 * (P.getY(i) - y0) / span; C.setXYZ(i, C.getX(i) * f, C.getY(i) * f, C.getZ(i) * f); } } mesh.userData.face = b.tex === 'art' && b.part === 'art'; g.add(mesh);
   }
   const sheet = cover(p); if (sheet) g.add(sheet);
   const dw = w * .01, dh = h * .01, dd = depth * .01, n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), t = new THREE.Vector3(Math.cos(s.ry), 0, -Math.sin(s.ry));
@@ -320,11 +320,12 @@ for (const s of slots) {
 }
 { const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText(ARTIST, 8, 30);
     g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText(`畫作${{2: '兩', 5: '五', 6: '六'}[PAINTINGS.length] || PAINTINGS.length}件`, 10, 200); });
-  plane(.8, .267, basic({map: title, transparent: true, depthWrite: false}), 0, 2.08, Z0 + .006); }
+  plane(.8, .267, basic({map: title, transparent: true, depthWrite: false}), 0, Math.min(2.5, Math.max(2.08, Math.max(...works.map(w => w.g.position.y + w.h / 2)) + .3 + .1335)), Z0 + .006); }
 
 /* ---------- 走動 ---------- */
 const HOME = {x: 0, z: Math.min(Z0 + distance, Z1 - .3), yaw: 0, pitch: -3 * DEG};
 const pos = new THREE.Vector3(HOME.x, 1.5, HOME.z); let yaw = HOME.yaw, pitch = HOME.pitch, path = null, inspecting = null, saved = null;
+{ const top = Math.min(2.5, Math.max(2.08, Math.max(...works.map(w => w.g.position.y + w.h / 2)) + .4335)) + .1335; HOME.pitch = pitch = THREE.MathUtils.clamp(Math.atan((top - 1.5) / (HOME.z - Z0)) - 25 * DEG, -3 * DEG, 9 * DEG); }
 const PAD = .3, inX = x => THREE.MathUtils.clamp(x, X0 + PAD, X1 - PAD), inZ = z => THREE.MathUtils.clamp(z, Z0 + PAD, Z1 - PAD);
 const orbit = new OrbitControls(camera, canvas); orbit.enabled = false; orbit.enableDamping = true; orbit.enablePan = false;
 orbit.minDistance = .25; orbit.maxDistance = 2.4; orbit.minPolarAngle = 40 * DEG; orbit.maxPolarAngle = 130 * DEG;
@@ -374,4 +375,65 @@ if ($('acrylic')) $('acrylic').onclick = () => { const show = $('acrylic').textC
   for (const {g} of works) for (const m of g.children) if (m.name === 'acrylic') m.visible = show;
   $('acrylic').textContent = '壓克力反光：' + (show ? '開' : '關'); };
 window.hall = {works, enter, leave, renderer};
-</script><a id="menu" href="../oat/">← 返回選單</a></body></html>
+window.dbg = {scene, camera, PAINTINGS, ARTIST: typeof ARTIST === 'undefined' ? '謝志康' : ARTIST, THREE};
+</script><a id="menu" href="../oat/">← 返回選單</a><style>#bioBtn{position:fixed;right:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px}.near #bioBtn{display:none}
+#bio{border:0;border-radius:18px;background:#fbf9f4;color:#2f2c28;padding:22px 24px;width:min(520px,calc(100% - 40px));box-sizing:border-box;max-height:82vh;line-height:1.7;font-size:14px}#bio::backdrop{background:#0006}
+#bio h2{outline:0;margin:0 0 6px;letter-spacing:.2em;font-weight:400}#bio h3{margin:16px 0 4px;font-size:14px}#bio ul{margin:0;padding-left:1.2em}#bio form{text-align:center;margin-top:14px}#bio form button{border:1px solid #0002}
+#desc{display:none;position:fixed;z-index:4;left:12px;right:12px;bottom:66px;text-align:center}.near #desc:not([hidden]){display:block}
+#descBtn{background:#ffffffe0;border:1px solid #0002;padding:5px 14px;font-size:13px;margin-bottom:6px}
+#descBody{background:#ffffffe6;border:1px solid #0000001a;border-radius:18px;padding:10px 16px;text-align:left;font-size:14px;line-height:1.7;max-height:14vh;overflow:auto}#descBody p{margin:0}#descBody .meta{font-size:12px;opacity:.65}
+@media(min-width:700px){#desc{left:auto;right:20px;width:320px}#descBody{max-height:46vh}}
+
+@media(max-width:700px){body.near #cap{font-size:13px;letter-spacing:0;max-width:55vw;text-align:right;background:#ffffffe8;border-radius:14px;padding:4px 10px}}
+</style><script type="module">window.INTRO = {"full": "林宗範", "born": "1979，臺北", "intro": ["藝術家林宗範作品中常充溢著東方的水墨韻味。", "色彩運用上，使用西畫飽和的色彩濃度，將炫麗而柔和的色彩交織成一種寧靜悠閒的繪畫語境，畫面恬靜唯美，使人心靈遠離塵囂，進入夢幻般的童話世界。"], "secs": [["學經歷", ["高雄樹德科技大學室內設計系畢業", "私立復興商工廣告設計科"]], ["獎項", ["2013《臺北國際當代藝術博覽會 YOUNG ART TAIPEI》新潮賞 最佳網路人氣票選第一名", "2005《行政院海岸巡防署海洋新世紀海報比賽》佳作", "2002《故宮精品設計比賽》入選", "2000《南部地區大專院校室內設計系室內設計優良作品展》"]], ["展覽", ["2026「台南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2025「臺中藝術博覽會」，松風閣畫廊展間，臺中日月千禧酒店，臺中，臺灣", "2025「臺南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2025「藝術臺北」，ISFOR ART展間，JR東日本大飯店，臺北，臺灣", "2024「臺中藝術博覽會」，松風閣畫廊展間，臺中日月千禧酒店，臺中，臺灣", "2024「臺南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2023「臺北國際藝術博覽會」，松風閣畫廊C01展區，臺北世貿一館，臺北，臺灣", "2023「侘寂－林宗範創作個展」，松風閣畫廊，臺中，臺灣", "2023「臺中藝術博覽會」，松風閣畫廊展間，林酒店，臺中，臺灣", "2023「臺南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2023「藝術未來」，松風閣畫廊展間，君悅酒店，臺北，臺灣", "2023「WHATZ 國際當代藝術博覽會」，臺北，臺灣", "2022「國境之南吹起幸福的風－林宗範個展」", "2022「臺中藝術博覽會」，松風閣畫廊展間，林酒店，臺中，臺灣", "2022「新竹藝術博覽會」，松風閣畫廊展間，新竹國賓大飯店，新竹，臺灣", "2022「遼闊的靜謐︱林宗範版畫暨作品特展」，鶯歌光點美學館，新北，臺灣", "2021「臺中藝術博覽會」，松風閣畫廊展間，日月千禧酒店，臺中，臺灣", "2021「秋日藝術饗宴︱林宗範新作暨版畫展」，鶯歌光點美學館，新北，臺灣", "2021「藝術未來」，臺北，臺灣", "2021「翻轉吧2021群展」，陶華灼藝廊 THZ Gallery", "2020「寧靜之境花舞翩翩︱林宗範個展」，鶯歌光點藝術中心，新北，臺灣", "2020「臺中藝術博覽會」，臺中，臺灣", "2020「漫漫四季歲月靜好聯展」", "2020「ONE ART TAIPEI」，臺北，臺灣", "2019「臺南藝術博覽會」，臺南，臺灣", "2019「新臺北藝術博覽會預展」，臺北，臺灣", "2019「藤藝廊聯展」，臺中大里軟體園區，臺中，臺灣", "2019「ONE ART TAIPEI」，臺北，臺灣", "2019「林宗範限量版畫展」，晴風藝術，臺北，臺灣", "2018「時光漫漫 歲月靜好」林宗範個展", "2018「臺北新藝術博覽會」，臺北，臺灣", "2017「幸福的路上 林宗範個展」，藤藝廊，新竹，臺灣", "2017「新藝藝術中心開幕聯展」", "2017「YOUNG ART TAIPEI」，臺北，臺灣", "2016「幸福 散策 林宗範個展」，藤藝廊，新竹，臺灣", "2016「上海城市藝術博覽會」，上海，中國", "2015「林宗範個展」，布查當代藝術空間", "2014「成都城市藝術博覽會」，成都，中國", "2014「香港亞洲當代藝術展」，香港", "2014「時光流轉 林宗範個展」，陶華灼ART", "2014「桃園國際機場第一航廈版畫個展」，桃園，臺灣", "2013「YOUNG ART TAIPEI」，臺北，臺灣", "2013「臺南府城藝術博覽會」，臺南，臺灣", "2013「懂得藝術－林宗範 古雅仁聯展」", "2013「壢新醫院－林宗範個展」", "2012「YOUNG ART TAIPEI」，臺北，臺灣", "2012「智邦科技藝術走廊 個展」", "2011「飛馳中藝術市集」", "2011「跟著我去旅行吧！」，屏東美術館，屏東，臺灣", "2011「秋刀魚藝術中心個展」，臺北，臺灣", "2010「早安，美之城！」，元華藝術空間，臺中，臺灣", "2010「元華藝術空間聯展」", "2009「秋刀魚藝術中心個展」，臺北，臺灣", "2009「臺灣國際插畫展暨文創論壇」", "2008「秋刀魚藝術中心個展」，臺北，臺灣", "2007「向日畫廊個展」", "2007「林宗範個展，陽明大學布查花園法式餐廳」，臺北，臺灣", "2007「林宗範個展，新竹沙湖壢藝術村」，新竹，臺灣", "Learning Experience", "Graduated from the Department of Interior Design, Shude University of Science and Technology, Kaohsiung, Taiwan", "Department of Advertising Design, Fu-Hsin Trade and Arts School, Taipei, Taiwan", "Award", "2013 \"Taipei International Contemporary Art Fair – YOUNG ART TAIPEI\", Trendy Award, 1st Place in Online Popularity Vote", "2005 \"Coast Guard Administration, Executive Yuan – Ocean New Century Poster Competition\", Honorable Mention", "2002 \"National Palace Museum Boutique Design Competition\", Selected", "2000 \"Excellent Interior Design Works Exhibition, Southern Taiwan Universities\"", "Exhibition", "2026 \"Art Tainan\", Song Fong Gallery Booth, Silks Place Tainan, Tainan, Taiwan", "2025 \"Art Taichung\", Song Fong Gallery Booth, Millennium Hotel Taichung, Taichung, Taiwan", "2025 \"Art Tainan\", Song Fong Gallery Booth, Silks Place Tainan, Tainan, Taiwan", "2025 \"One Art Taipei\", ISFOR ART Booth, JR East Hotel, Taipei, Taiwan", "2024 \"Art Taichung\", Song Fong Gallery Booth, Millennium Hotel Taichung, Taichung, Taiwan", "2024 \"Art Tainan\", Song Fong Gallery Booth, Silks Place Tainan, Tainan, Taiwan", "2023 \"Art Taipei\", Song Fong Gallery Booth C01, Taipei World Trade Center Hall 1, Taipei, Taiwan", "2023 \"Wabi-Sabi – Lin Tsung Fan Solo Exhibition\", Song Fong Gallery, Taichung, Taiwan", "2023 \"Art Taichung\", Song Fong Gallery Booth, The Lin Hotel, Taichung, Taiwan", "2023 \"Art Tainan\", Song Fong Gallery Booth, Silks Place Tainan, Tainan, Taiwan", "2023 \"Art Future\", Song Fong Gallery Booth, Grand Hyatt Taipei, Taipei, Taiwan", "2023 \"WHATZ International Contemporary Art Fair\", Taipei, Taiwan", "2022 \"The Wind of Happiness Blows from the South – Lin Tsung Fan Solo Exhibition\"", "2022 \"Art Taichung\", Song Fong Gallery Booth, The Lin Hotel, Taichung, Taiwan", "2022 \"Art Hsinchu\", Song Fong Gallery Booth, Ambassador Hotel Hsinchu, Hsinchu, Taiwan", "2022 \"The Vast Tranquility – Print and Works Exhibition\", Yingge Light Spot Aesthetics Museum, New Taipei, Taiwan", "2021 \"Art Taichung\", Song Fong Gallery Booth, Millennium Hotel, Taichung, Taiwan", "2021 \"Autumn Art Feast – New Works and Prints Exhibition\", Yingge Light Spot Aesthetics Museum, New Taipei, Taiwan", "2021 \"Art Future\", Taipei, Taiwan", "2021 \"Flip It 2021 Group Exhibition\", THZ Gallery", "2020 \"Flowers Dancing in a Tranquil Realm – Solo Exhibition\", Yingge Light Art Center, New Taipei, Taiwan", "2020 \"Art Taichung\", Taichung, Taiwan", "2020 \"ONE ART TAIPEI\", Taipei, Taiwan", "2019 \"Art Tainan\", Tainan, Taiwan", "2019 \"ONE ART TAIPEI\", Taipei, Taiwan", "2018 \"Time and Stillness – Solo Exhibition\"", "2018 \"Taipei New Art Fair\", Taipei, Taiwan", "2017 \"On the Road to Happiness – Solo Exhibition\", Rattan Art Gallery, Hsinchu, Taiwan", "2017 \"YOUNG ART TAIPEI\", Taipei, Taiwan", "2016 \"Happiness Walk – Solo Exhibition\", Rattan Art Gallery, Hsinchu, Taiwan", "2016 \"Shanghai Urban Art Fair\", Shanghai, China", "2015 \"Lin Tsung Fan Solo Exhibition\", Bucha Contemporary Art Space", "2014 \"Chengdu Urban Art Fair\", Chengdu, China", "2014 \"Hong Kong Contemporary Art Exhibition\", Hong Kong", "2014 \"Time Flow – Solo Exhibition\", Tao Huazhuo ART", "2014 \"Taoyuan International Airport Terminal 1 Printmaking Solo Exhibition\", Taoyuan, Taiwan", "2013 \"YOUNG ART TAIPEI\", Taipei, Taiwan", "2013 \"Tainan Art Fair\", Tainan, Taiwan", "2012 \"YOUNG ART TAIPEI\", Taipei, Taiwan"]]], "works": {"天地一沙鷗": {"meta": "壓克力、畫布　｜　33 × 53 公分", "text": ["牠默默守望著那片如翡翠般澄澈的碧海。", "與此同時，一隻雪白的海鷗正貼著微瀾的波光，優雅地拂掠而過。那舒展的羽翼，不為繁華停留，只為在這一座與世隔絕的港灣裡，編織一場關於自由與飛翔的修行。", "遠方，依水而築的木製舟屋錯落相連。", "它們枕著波濤，與後方漫山盛開的粉櫻繾綣相依。", "在這裡，時間彷彿失去了流速。海鷗的驚鴻一瞥，貓咪的恆久凝視，在動與靜的交錯中，將生命最純粹的追尋，輕輕鐫刻在京都最溫柔的海岸線上。"]}, "春櫻與冬雪的協奏曲": {"meta": "壓克力、畫布　｜　65 × 45 公分", "text": ["雪對櫻花說：「我能給妳最純淨的擁抱，卻怕凍傷妳的容顏。」", "櫻花微笑著回應：「沒關係，那是我最美的祭典。」", "貓兒坐在一旁，靜靜聽著這段關於凋零與新生的對話。", "牠知道，當明早太陽升起，白雪將隱入泥土，櫻花將漫天飛舞。", "牠抖了抖身上的薄霜，轉身隱入古街深處，只留下滿地花瓣與殘雪交織的殘影。"]}, "花雨漫天 浮生若夢": {"meta": "壓克力顏料 畫布　｜　45 × 65 公分", "text": ["微風徐徐，屋簷下的天青色風鈴輕輕搖曳，彷彿在如水般流淌的清音中，將時間的步調悄然放慢。浸染了歲月靛藍的古樸屋瓦上，一隻貓咪正酣然自足，任憑身外繁華如流，只管枕著歲月安，與世無爭的靜謐氛圍。它是一封心靈的邀請函，希望我們在面對生命變動時，能學會放緩腳步，如同屋頂上的貓咪一般，在四季流轉的韻律中，尋得一份內心的安寧與釋懷。"]}, "夏日荷田 歲月靜好": {"meta": "壓克力顏料 畫布　｜　53 × 80 公分", "text": ["盛夏的陽光灑滿大地，金黃稻浪在微風中輕輕搖曳。田埂邊，翠綠的姑婆芋葉片舒展，三隻白鴨正悠閒地依偎在一旁，享受著午後的靜謐。", "不遠處一池粉嫩的荷花綻放，一艘小木船靜靜停泊在如鏡的水面上，倒映著藍天與綠樹。遠方的紅磚古厝安然矗立，沒有喧囂，只有滿滿的寧靜與豐收的喜悅，讓人深深體會到歲月靜好的純粹模樣。"]}, "歲月如煙 兒時記憶": {"meta": "壓克力顏料 畫布　｜　33 × 53 公分", "text": ["伴隨著一聲悠長的汽笛，蒸汽火車頭吐著白煙，拖著懷舊的藍色車廂緩緩駛過。鐵道兩旁，金黃色的油菜花海在陽光下燦爛盛開，微風拂過，花浪輕舞。", "樹蔭下，一隻黑白相間的小貓靜靜蹲坐，望著遠去的列車。那嫋嫋升空的白煙，彷彿載著無憂的童年時光，在藍天青山間漸漸消散，只留下最溫暖純真的兒時記憶，深深烙印在心底。"]}}};
+// 藝術家介紹（牆上＋按鈕）與作品介紹卡；資料來自松風閣官網
+(() => {
+  const D = window.INTRO, {scene, camera, THREE} = window.dbg, canvas = window.hall.renderer.domElement;
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const dlg = el('dialog', {id: 'bio'}, el('h2', {tabIndex: -1, autofocus: true, textContent: D.full}), el('p', {textContent: D.born}), ...D.intro.map(t => el('p', {textContent: t})),
+    ...D.secs.flatMap(([h, items]) => [el('h3', {textContent: h}), el('ul', {}, ...items.map(t => el('li', {textContent: t})))]),
+    el('form', {method: 'dialog'}, el('button', {textContent: '關閉'})));
+  const btn = el('button', {id: 'bioBtn', textContent: '藝術家介紹', onclick: () => dlg.showModal()});
+  const body = el('div', {id: 'descBody'}), toggle = el('button', {id: 'descBtn', textContent: '收起介紹'});
+  const card = el('section', {id: 'desc', hidden: true}, toggle, body);
+  toggle.onclick = () => { body.hidden = !body.hidden; toggle.textContent = body.hidden ? '作品介紹' : '收起介紹'; frame(); };
+  document.body.append(btn, card, dlg);
+  const cap = document.getElementById('cap');
+  // 直式畫面：卡片展開時把畫面上移、拉遠，讓整幅畫露在卡片上方
+  const frame = () => { const open = document.body.classList.contains('near') && !card.hidden && !body.hidden && body.children.length > 1, narrow = innerWidth < 700;   // 只有材質尺寸一行就不縮
+    const wk = window.hall?.works?.find(w => w.name === cap.textContent.split('｜').pop()), wide = wk?.w > wk?.h * 1.25;   // 手機看橫幅畫：上下本來就有空間，不縮小
+    camera.zoom = !open ? 1 : narrow ? (wide ? 1 : .66) : .78;   // 直式往上讓、橫式往左讓
+    if (open) camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : 170, narrow ? innerHeight * .13 : 0, innerWidth, innerHeight); else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); };
+  addEventListener('resize', frame);
+  const sync = () => {
+    const near = document.body.classList.contains('near'), info = near && D.works[cap.textContent.split('｜').pop()];
+    card.hidden = !info; frame(); if (!info) return;
+    body.replaceChildren(el('p', {className: 'meta', textContent: info.meta}), ...info.text.map(t => el('p', {textContent: t}))); body.scrollTop = 0; frame();
+  };
+  // 只看標題與近看狀態，不能監看整頁（卡片自己改內容會不斷觸發自己）
+  const mo = new MutationObserver(sync); mo.observe(cap, {childList: true, characterData: true, subtree: true}); mo.observe(document.body, {attributes: true, attributeFilter: ['class']});
+  // 牆上的藝術家介紹：掛在沒有畫的那面牆
+  const walls = []; scene.traverse(o => { const g = o.geometry?.parameters; if (o.isMesh && g?.height === 2.7 && o.material.isMeshLambertMaterial) walls.push({o, w: g.width}); });
+  const used = window.hall.works.map(w => w.g.rotation.y), turn = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  const free = [Math.PI / 2, -Math.PI / 2, Math.PI].map(ry => walls.find(w => turn(w.o.rotation.y - ry) < .01 && !used.some(u => turn(u - ry) < .01))).find(Boolean);
+  if (!free) return;
+  const c = document.createElement('canvas'); c.width = 1400; c.height = 1000; const g = c.getContext('2d'); g.textBaseline = 'top'; g.textAlign = 'center';
+  let y = 30, limit = 930;
+  const write = (t, size, alpha, gap, weight = 400) => { g.font = `${weight} ${size}px "PingFang TC",sans-serif`; g.fillStyle = `rgba(56,51,44,${alpha})`;
+    let line = ''; const out = []; for (const ch of t) { if (g.measureText(line + ch).width > 1280 && line) { out.push(line); line = ch; } else line += ch; } out.push(line);
+    for (const l of out) { if (y + size > limit) return; g.fillText(l, 700, y); y += size * 1.5; } y += gap; };
+  write(D.full, 110, 1, 10, 300); write(D.born, 44, .75, 40);
+  for (const [h, items] of D.secs.filter(([h]) => h !== '聯展' && h !== '展覽' && h !== '著作').slice(0, 3)) { write(h, 46, .95, 4, 600); for (const t of items.slice(0, 3)) write(t, 38, .8, 0); y += 26; }
+  y = Math.min(y, 940); limit = 1000; write('點一下看完整經歷', 32, .5, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = window.hall.renderer.capabilities.getMaxAnisotropy();
+  const pw = Math.min(1.25, free.w - .3), panel = new THREE.Mesh(new THREE.PlaneGeometry(pw, pw / 1.4), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false}));
+  const n = new THREE.Vector3(Math.sin(free.o.rotation.y), 0, Math.cos(free.o.rotation.y));
+  panel.position.copy(free.o.position).addScaledVector(n, .006); panel.position.y = 1.5; panel.rotation.y = free.o.rotation.y; scene.add(panel);
+  window.introPanel = panel;
+  const ray = new THREE.Raycaster(); let down = null;
+  canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  canvas.addEventListener('pointerup', e => { if (!down || document.body.classList.contains('near') || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); if (ray.intersectObject(panel).length) dlg.showModal(); });
+})();
+</script></body></html>

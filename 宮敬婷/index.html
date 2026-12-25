@@ -148,7 +148,7 @@ const LAMP = {above: .4, front: .6, power: 1.15, angle: 36, soft: .85, base: .83
 scene.add(new THREE.AmbientLight(0xffffff, Math.PI * LAMP.base));
 for (const s of slots) { const n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), top = s.pos[1] + s.p.SIZE.h * .005;
   const k = THREE.MathUtils.clamp(s.p.SIZE.w / 60, .8, 2);   // 光的大小跟著畫寬：燈的距離一起放大，亮度補 k²
-  const l = new THREE.SpotLight(0xfff0d8, LAMP.power * k * k, 0, LAMP.angle * Math.PI / 180, LAMP.soft, 2);
+  const l = new THREE.SpotLight(0xfff8f0, LAMP.power * k * k, 0, LAMP.angle * Math.PI / 180, LAMP.soft, 2);
   l.position.set(s.pos[0], top + LAMP.above * k, s.pos[2]).addScaledVector(n, LAMP.front * k); l.target.position.set(...s.pos); scene.add(l, l.target); }
 const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
 const floorMap = tex(1024, 887, (g, w, h) => { g.fillStyle = '#b8afa0'; g.fillRect(0, 0, w, h);
@@ -186,7 +186,7 @@ for (const s of slots) {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 4));
     const seam = b.part === 'seam';
     geo.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({map: b.tex === 'white' ? null : texture(b.tex), vertexColors: true, side: THREE.DoubleSide, transparent: seam, depthWrite: !seam});
-    g.add(new THREE.Mesh(geo, mat));
+    const mesh = new THREE.Mesh(geo, mat); if (b.tex === 'art' && b.part === 'art') { const k = THREE.MathUtils.clamp(p.SIZE.w / 60, .8, 2), ly = p.SIZE.h * .005 + LAMP.above * k, lz = LAMP.front * k - (depth * .01 + .004), d2 = ly * ly + lz * lz; mat.color.setScalar(1 / (LAMP.base + LAMP.power * k * k * (lz / Math.sqrt(d2)) / (Math.PI * d2))); geo.computeBoundingBox(); const y0 = geo.boundingBox.min.y, span = geo.boundingBox.max.y - y0, P = geo.attributes.position, C = geo.attributes.color; for (let i = 0; i < P.count; i++) { const f = .82 + .36 * (P.getY(i) - y0) / span; C.setXYZ(i, C.getX(i) * f, C.getY(i) * f, C.getZ(i) * f); } } mesh.userData.face = b.tex === 'art' && b.part === 'art'; g.add(mesh);
   }
   const sheet = cover(p); if (sheet) g.add(sheet);
   const dw = w * .01, dh = h * .01, dd = depth * .01, n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), t = new THREE.Vector3(Math.cos(s.ry), 0, -Math.sin(s.ry));
@@ -207,11 +207,12 @@ for (const s of slots) {
 }
 { const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText(ARTIST, 8, 30);
     g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText(`畫作${{2: '兩', 5: '五', 6: '六'}[PAINTINGS.length] || PAINTINGS.length}件`, 10, 200); });
-  plane(.8, .267, basic({map: title, transparent: true, depthWrite: false}), 0, 2.08, Z0 + .006); }
+  plane(.8, .267, basic({map: title, transparent: true, depthWrite: false}), 0, Math.min(2.5, Math.max(2.08, Math.max(...works.map(w => w.g.position.y + w.h / 2)) + .3 + .1335)), Z0 + .006); }
 
 /* ---------- 走動 ---------- */
 const HOME = {x: 0, z: Math.min(Z0 + distance, Z1 - .3), yaw: 0, pitch: -3 * DEG};
 const pos = new THREE.Vector3(HOME.x, 1.5, HOME.z); let yaw = HOME.yaw, pitch = HOME.pitch, path = null, inspecting = null, saved = null;
+{ const top = Math.min(2.5, Math.max(2.08, Math.max(...works.map(w => w.g.position.y + w.h / 2)) + .4335)) + .1335; HOME.pitch = pitch = THREE.MathUtils.clamp(Math.atan((top - 1.5) / (HOME.z - Z0)) - 25 * DEG, -3 * DEG, 9 * DEG); }
 const PAD = .3, inX = x => THREE.MathUtils.clamp(x, X0 + PAD, X1 - PAD), inZ = z => THREE.MathUtils.clamp(z, Z0 + PAD, Z1 - PAD);
 const orbit = new OrbitControls(camera, canvas); orbit.enabled = false; orbit.enableDamping = true; orbit.enablePan = false;
 orbit.minDistance = .25; orbit.maxDistance = 2.4; orbit.minPolarAngle = 40 * DEG; orbit.maxPolarAngle = 130 * DEG;
@@ -261,4 +262,65 @@ if ($('acrylic')) $('acrylic').onclick = () => { const show = $('acrylic').textC
   for (const {g} of works) for (const m of g.children) if (m.name === 'acrylic') m.visible = show;
   $('acrylic').textContent = '壓克力反光：' + (show ? '開' : '關'); };
 window.hall = {works, enter, leave, renderer};
-</script><a id="menu" href="../oat/">← 返回選單</a></body></html>
+window.dbg = {scene, camera, PAINTINGS, ARTIST: typeof ARTIST === 'undefined' ? '謝志康' : ARTIST, THREE};
+</script><a id="menu" href="../oat/">← 返回選單</a><style>#bioBtn{position:fixed;right:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px}.near #bioBtn{display:none}
+#bio{border:0;border-radius:18px;background:#fbf9f4;color:#2f2c28;padding:22px 24px;width:min(520px,calc(100% - 40px));box-sizing:border-box;max-height:82vh;line-height:1.7;font-size:14px}#bio::backdrop{background:#0006}
+#bio h2{outline:0;margin:0 0 6px;letter-spacing:.2em;font-weight:400}#bio h3{margin:16px 0 4px;font-size:14px}#bio ul{margin:0;padding-left:1.2em}#bio form{text-align:center;margin-top:14px}#bio form button{border:1px solid #0002}
+#desc{display:none;position:fixed;z-index:4;left:12px;right:12px;bottom:66px;text-align:center}.near #desc:not([hidden]){display:block}
+#descBtn{background:#ffffffe0;border:1px solid #0002;padding:5px 14px;font-size:13px;margin-bottom:6px}
+#descBody{background:#ffffffe6;border:1px solid #0000001a;border-radius:18px;padding:10px 16px;text-align:left;font-size:14px;line-height:1.7;max-height:14vh;overflow:auto}#descBody p{margin:0}#descBody .meta{font-size:12px;opacity:.65}
+@media(min-width:700px){#desc{left:auto;right:20px;width:320px}#descBody{max-height:46vh}}
+
+@media(max-width:700px){body.near #cap{font-size:13px;letter-spacing:0;max-width:55vw;text-align:right;background:#ffffffe8;border-radius:14px;padding:4px 10px}}
+</style><script type="module">window.INTRO = {"full": "宮敬婷", "born": "1995，臺灣", "intro": [], "secs": [["學經歷", ["2022 國立臺北藝術大學美術學系研究所水墨組 碩士畢業", "2018 國立臺南大學視覺藝術與設計學系水墨組 學士畢業"]], ["個展", ["2022「幻域勘輿圖」宮敬婷創作個展，99度藝術中心，臺北，臺灣"]], ["聯展", ["2026「台南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2026「藝術臺北」，松風閣畫廊展間，JR東日本大飯店，臺北，臺灣", "2025「臺中藝術博覽會」，松風閣畫廊展間，臺中日月千禧酒店，臺中，臺灣", "2025「臺南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2025「藝術臺北」，松風閣畫廊展間，JR東日本大飯店，臺北，臺灣", "2024「夢奇地—藝術家聯展」，松風閣畫廊，臺中，臺灣", "2024「WHATZ ART CURATORS FAIR」，JW萬豪酒店，香港", "2024「藝術臺北」，JR東日本大飯店，臺北，臺灣", "2024「WHATZ ART FAIR」，臺北喜來登大飯店，臺北，臺灣", "2024「異同」，豐原高中美術館，臺中，臺灣", "2024「古城藝聚」，玉衡藝術中心，臺南，臺灣", "2024「粉粉派 PINK PINK PIE」，藝非凡美術館，臺南，臺灣", "2023「臺中藝術博覽會」，林酒店，臺中，臺灣", "2023「新竹藝術博覽會」，新竹喜來登酒店，新竹，臺灣", "2023「臺南藝術博覽會」，晶英酒店，臺南，臺灣", "2023「歲朝清供」，一票人票畫空間，臺北，臺灣", "2023「99°」，九十九度藝術中心，臺北，臺灣", "2022「高雄藝術博覽會」，駁二藝術特區，高雄，臺灣", "2022「臺南藝術博覽會」，晶英酒店，臺南，臺灣", "2022「藝術臺北」，西華飯店，臺北，臺灣", "2021「臺南藝術博覽會」，香格里拉飯店，臺南，臺灣", "2021「臺中藝術博覽會」，日月千禧酒店，臺中，臺灣", "2021「藝術未來」，神旺大飯店，臺北，臺灣", "2021「WHAAAAAT'S 國際當代藝術博覽會」，喜來登大飯店，臺北，臺灣", "2021「粉粉PIE——書畫水墨的未來」，藝非凡美術館，臺南，臺灣", "2021「夢境奇妙游」，新光三越信義新天地A11，臺北，臺灣", "2020「臺北國際藝術博覽會」，臺北世界貿易中心，臺北，臺灣", "2020「臺中藝術博覽會」，日月千禧酒店，臺中，臺灣", "2020「不正當出籠｜你們是椰子殼嗎？不，我是牡丹」，關渡美術館，臺北，臺灣", "2020「防疫便當」，地下美術館，臺北，臺灣", "2019「臺北國際藝術博覽會」，臺北世界貿易中心，臺北，臺灣", "2019「臺中藝術博覽會」，日月千禧酒店，臺中，臺灣", "2019「福爾摩沙國際藝術博覽會」，誠品行旅，臺北，臺灣", "2019「藝術未來」，神旺大飯店，臺北，臺灣", "2019「Things in the box心中的小醜」，臺北，臺灣", "2018「秋季廣州藝術博覽會」，廣州，中國", "2018「臺北國際藝術博覽會」，臺北世界貿易中心，臺北，臺灣", "2018「北京城市酒店型藝術博覽會」，北京，中國", "2018「臺中藝術博覽會」，日月千禧酒店，臺中，臺灣", "2018「福爾摩沙國際藝術博覽會」，誠品行旅，臺北，臺灣", "2018「乾燥百科」，Woolloomooloo 藝術空間，臺北，臺灣", "Learning Experience", "2022 Master of Fine Arts, Department of Fine Arts (Ink Painting), Taipei National University of the Arts, Taipei, Taiwan", "2018 Bachelor of Arts, Department of Visual Arts and Design (Ink Painting), National University of Tainan, Tainan, Taiwan", "Solo Exhibition", "2022 \"The Mythical Realm\" Ching Ting KUNG Solo Exhibition, 99 Degree Art Center, Taipei, Taiwan", "Group Exhibition", "2026 \"Art Tainan\", Song Fong Gallery Booth, Silks Place Tainan, Tainan, Taiwan", "2026 \"One Art Taipei\", Song Fong Gallery Booth, JR East Hotel, Taipei, Taiwan", "2025 \"Art Taichung\", Song Fong Gallery Booth, Millennium Hotel Taichung, Taichung, Taiwan", "2025 \"Art Tainan\", Song Fong Gallery Booth, Silks Place Tainan, Tainan, Taiwan", "2025 \"One Art Taipei\", Song Fong Gallery Booth, JR East Hotel, Taipei, Taiwan", "2024 \"Fantasyland\" Group Exhibition, Song Fong Gallery, Taichung, Taiwan", "2024 \"WHATZ ART Curators Fair\", JW Marriott Hotel, Hong Kong", "2024 \"One Art Taipei\", JR East Hotel, Taipei, Taiwan", "2024 \"WHATZ ART FAIR\", Sheraton Grand Taipei Hotel, Taipei, Taiwan", "2024 \"Similarities and Differences\", Fengyuan High School Art Museum, Taichung, Taiwan", "2024 \"Ancient City Art Gathering\", Yu Heng Art Center, Tainan, Taiwan", "2024 \"Pink Pink Pie\", Mezzo Art, Tainan, Taiwan", "2023 \"Art Taichung\", The Lin Hotel, Taichung, Taiwan", "2023 \"Art Hsinchu\", Sheraton Hsinchu Hotel, Hsinchu, Taiwan", "2023 \"Art Tainan\", Silks Place Tainan, Tainan, Taiwan", "2023 \"New Year Elegance\", Taipei, Taiwan", "2023 \"99°\", 99 Degree Art Center, Taipei, Taiwan", "2022 \"Art Kaohsiung\", Pier-2 Art Center, Kaohsiung, Taiwan", "2022 \"Art Tainan\", Silks Place Tainan, Tainan, Taiwan", "2022 \"One Art Taipei\", The Sherwood Taipei, Taipei, Taiwan", "2021 \"Art Tainan\", Shangri-La Hotel, Tainan, Taiwan", "2021 \"Art Taichung\", Millennium Hotel Taichung, Taichung, Taiwan", "2021 \"Art Future\", Sunworld Dynasty Hotel, Taipei, Taiwan", "2021 \"WHAAAAAT’S\", Sheraton Grand Taipei Hotel, Taipei, Taiwan", "2021 \"Pink Pink Pie – The Future of Ink and Calligraphy\", Mezzo Art, Tainan, Taiwan", "2021 \"Dreamland Adventure\", Shin Kong Mitsukoshi A11, Taipei, Taiwan", "2020 \"Art Taipei\", Taipei World Trade Center, Taipei, Taiwan", "2020 \"Art Taichung\", Millennium Hotel Taichung, Taichung, Taiwan", "2020 \"Improper Liberation\", Kuandu Museum of Fine Arts, Taipei, Taiwan", "2020 \"Pandemic Lunchbox\", Taipei, Taiwan", "2019 \"Art Taipei\", Taipei World Trade Center, Taipei, Taiwan", "2019 \"Art Taichung\", Millennium Hotel Taichung, Taichung, Taiwan", "2019 \"ART FORMOSA\", Eslite Hotel, Taipei, Taiwan", "2019 \"Art Future\", Sunworld Dynasty Hotel, Taipei, Taiwan", "2019 \"Things in the Box\", Taipei, Taiwan", "2018 \"Guangzhou International Art Fair\", Guangzhou, China", "2018 \"Art Taipei\", Taipei World Trade Center, Taipei, Taiwan", "2018 \"Art Fair in Hotel Beijing\", The Peninsula Beijing, Beijing, China", "2018 \"Art Taichung\", Millennium Hotel Taichung, Taichung, Taiwan", "2018 \"ART FORMOSA\", Eslite Hotel, Taipei, Taiwan", "2018 \"The Dryness Compendium\", Woolloomooloo Xhibit, Taipei, Taiwan"]]], "works": {"滑水道": {"meta": "膠彩　｜　30 × 30 公分", "text": ["《山海經》是先秦古籍中，載有山海各地怪異奇謬、薈萃珍奇的神話地理志與怪物野獸的彙編，各類珍奇異獸也擁有撼天震地的異兆與功效，我透過後世整理編譯的《山海經》，試圖將一段文字轉化成自身符號與圖像，在亡佚的歷史中的引出不同的幻境。", "本次展出兩件以近年發展的「遊歷人間」為主題，程現神獸「帝江」若留存於天、地、人三個世界，會如何行動、遊玩、體驗。", "《滑水道》帝江在滑滑水道。"]}, "跨年": {"meta": "膠彩　｜　30 × 30 公分", "text": ["《山海經》是先秦古籍中，載有山海各地怪異奇謬、薈萃珍奇的神話地理志與怪物野獸的彙編，各類珍奇異獸也擁有撼天震地的異兆與功效，我透過後世整理編譯的《山海經》，試圖將一段文字轉化成自身符號與圖像，在亡佚的歷史中的引出不同的幻境。", "本次展出兩件以近年發展的「遊歷人間」為主題，程現神獸「帝江」若留存於天、地、人三個世界，會如何行動、遊玩、體驗。", "《跨年》裡帝江見證12生肖中的羊，飛躍過天、地之間的重重山脈，至人間完成保佑蒼生的任務。"]}, "愚者": {"meta": "灑銀白宣、水干、礦物顏料　｜　15 × 18 公分", "text": []}, "烤地瓜": {"meta": "水干、礦物顏料　｜　15 × 18 公分", "text": []}}};
+// 藝術家介紹（牆上＋按鈕）與作品介紹卡；資料來自松風閣官網
+(() => {
+  const D = window.INTRO, {scene, camera, THREE} = window.dbg, canvas = window.hall.renderer.domElement;
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const dlg = el('dialog', {id: 'bio'}, el('h2', {tabIndex: -1, autofocus: true, textContent: D.full}), el('p', {textContent: D.born}), ...D.intro.map(t => el('p', {textContent: t})),
+    ...D.secs.flatMap(([h, items]) => [el('h3', {textContent: h}), el('ul', {}, ...items.map(t => el('li', {textContent: t})))]),
+    el('form', {method: 'dialog'}, el('button', {textContent: '關閉'})));
+  const btn = el('button', {id: 'bioBtn', textContent: '藝術家介紹', onclick: () => dlg.showModal()});
+  const body = el('div', {id: 'descBody'}), toggle = el('button', {id: 'descBtn', textContent: '收起介紹'});
+  const card = el('section', {id: 'desc', hidden: true}, toggle, body);
+  toggle.onclick = () => { body.hidden = !body.hidden; toggle.textContent = body.hidden ? '作品介紹' : '收起介紹'; frame(); };
+  document.body.append(btn, card, dlg);
+  const cap = document.getElementById('cap');
+  // 直式畫面：卡片展開時把畫面上移、拉遠，讓整幅畫露在卡片上方
+  const frame = () => { const open = document.body.classList.contains('near') && !card.hidden && !body.hidden && body.children.length > 1, narrow = innerWidth < 700;   // 只有材質尺寸一行就不縮
+    const wk = window.hall?.works?.find(w => w.name === cap.textContent.split('｜').pop()), wide = wk?.w > wk?.h * 1.25;   // 手機看橫幅畫：上下本來就有空間，不縮小
+    camera.zoom = !open ? 1 : narrow ? (wide ? 1 : .66) : .78;   // 直式往上讓、橫式往左讓
+    if (open) camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : 170, narrow ? innerHeight * .13 : 0, innerWidth, innerHeight); else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); };
+  addEventListener('resize', frame);
+  const sync = () => {
+    const near = document.body.classList.contains('near'), info = near && D.works[cap.textContent.split('｜').pop()];
+    card.hidden = !info; frame(); if (!info) return;
+    body.replaceChildren(el('p', {className: 'meta', textContent: info.meta}), ...info.text.map(t => el('p', {textContent: t}))); body.scrollTop = 0; frame();
+  };
+  // 只看標題與近看狀態，不能監看整頁（卡片自己改內容會不斷觸發自己）
+  const mo = new MutationObserver(sync); mo.observe(cap, {childList: true, characterData: true, subtree: true}); mo.observe(document.body, {attributes: true, attributeFilter: ['class']});
+  // 牆上的藝術家介紹：掛在沒有畫的那面牆
+  const walls = []; scene.traverse(o => { const g = o.geometry?.parameters; if (o.isMesh && g?.height === 2.7 && o.material.isMeshLambertMaterial) walls.push({o, w: g.width}); });
+  const used = window.hall.works.map(w => w.g.rotation.y), turn = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  const free = [Math.PI / 2, -Math.PI / 2, Math.PI].map(ry => walls.find(w => turn(w.o.rotation.y - ry) < .01 && !used.some(u => turn(u - ry) < .01))).find(Boolean);
+  if (!free) return;
+  const c = document.createElement('canvas'); c.width = 1400; c.height = 1000; const g = c.getContext('2d'); g.textBaseline = 'top'; g.textAlign = 'center';
+  let y = 30, limit = 930;
+  const write = (t, size, alpha, gap, weight = 400) => { g.font = `${weight} ${size}px "PingFang TC",sans-serif`; g.fillStyle = `rgba(56,51,44,${alpha})`;
+    let line = ''; const out = []; for (const ch of t) { if (g.measureText(line + ch).width > 1280 && line) { out.push(line); line = ch; } else line += ch; } out.push(line);
+    for (const l of out) { if (y + size > limit) return; g.fillText(l, 700, y); y += size * 1.5; } y += gap; };
+  write(D.full, 110, 1, 10, 300); write(D.born, 44, .75, 40);
+  for (const [h, items] of D.secs.filter(([h]) => h !== '聯展' && h !== '展覽' && h !== '著作').slice(0, 3)) { write(h, 46, .95, 4, 600); for (const t of items.slice(0, 3)) write(t, 38, .8, 0); y += 26; }
+  y = Math.min(y, 940); limit = 1000; write('點一下看完整經歷', 32, .5, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = window.hall.renderer.capabilities.getMaxAnisotropy();
+  const pw = Math.min(1.25, free.w - .3), panel = new THREE.Mesh(new THREE.PlaneGeometry(pw, pw / 1.4), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false}));
+  const n = new THREE.Vector3(Math.sin(free.o.rotation.y), 0, Math.cos(free.o.rotation.y));
+  panel.position.copy(free.o.position).addScaledVector(n, .006); panel.position.y = 1.5; panel.rotation.y = free.o.rotation.y; scene.add(panel);
+  window.introPanel = panel;
+  const ray = new THREE.Raycaster(); let down = null;
+  canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  canvas.addEventListener('pointerup', e => { if (!down || document.body.classList.contains('near') || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); if (ray.intersectObject(panel).length) dlg.showModal(); });
+})();
+</script></body></html>

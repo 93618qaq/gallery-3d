@@ -13,9 +13,20 @@ button:hover{background:#0000000f}
 #cap{position:fixed;right:20px;top:28px;display:none;font-size:15px;letter-spacing:.1em}
 .near #back,.near #cap{display:block}.near #nav,.near #vignette{display:none}
 #note{position:fixed;left:12px;right:12px;bottom:6px;font:10px sans-serif;opacity:.55;text-align:center;pointer-events:none}#nav{bottom:44px}</style><style>#menu{position:fixed;left:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px;font:14px/1.5 "PingFang TC",sans-serif;color:#2f2c28;text-decoration:none}body.near #menu{display:none}</style><style>#nav{flex-wrap:wrap;justify-content:center;width:max-content;border-radius:24px}#cap{background:#ffffffd0;border-radius:30px;padding:6px 14px;top:22px}</style></head><body>
-<div id="vignette"></div><button id="back">← 回展室</button><div id="cap"></div><div id="nav"></div>
+<div id="loading" role="status">展室載入中…</div><div id="vignette"></div><section id="desc" hidden><button id="descBtn" aria-expanded="true">收起介紹</button><div id="descBody"><p id="descMeta"></p><div id="descText"></div></div></section><button id="bioBtn">藝術家介紹</button>
+<dialog id="bio" aria-labelledby="bioName"><h2 id="bioName" tabindex="-1" autofocus>林虹妤</h2><p>木雕｜2004 年生於臺灣<br>學經歷：國立臺灣藝術大學</p>
+<h3>獎項</h3><ul><li>2025《國際木雕競賽》當代木雕大獎</li><li>2024《臺灣藝術大學雕塑系年度展》優選</li><li>2023《臺灣藝術大學雕塑系年度展》優選</li></ul>
+<h3>聯展</h3><ul><li>2026「One Art Taipei藝術博覽會」，臺北</li><li>2026「阿里山山老鼠」木雕聯展</li><li>2026「日常的厚度」畢業展，C-LAB，臺北</li><li>2026「被留下的部分」木雕組聯展，圓山別邸，臺北</li><li>2025「臺中藝術博覽會」，臺中</li><li>2025「叢生」兩岸交流展</li><li>2024「臺灣藝術大學雕塑系年度展」，臺灣藝術大學國際展覽廳</li><li>2024「第15屆國際袖珍雕塑展」，臺灣藝術大學國際展覽廳</li><li>2023「第14屆國際袖珍雕塑展」，臺灣藝術大學國際展覽廳</li><li>2023「臺灣藝術大學雕塑系年度展」，臺灣藝術大學國際展覽廳</li></ul>
+<form method="dialog"><button>關閉</button></form></dialog><button id="back">← 回展室</button><div id="cap"></div><div id="nav"></div>
 <div id="note">3D 模型與實體作品不完全相同，細節有多處瑕疵。歡迎到松竹門市現場免費參觀。</div>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
+<style>#loading{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:4;background:#ffffffe0;border:1px solid #0000001a;border-radius:30px;padding:8px 18px;font-size:14px;white-space:nowrap;text-align:center}.near #loading{top:auto;bottom:40px}@media(min-width:600px){body:not(.near) #loading{top:20px}}#loading button{padding:2px 8px;text-decoration:underline}#nav button:disabled{opacity:.35;cursor:default}</style><style>#bioBtn{position:fixed;right:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px}.near #bioBtn{display:none}
+#bio{border:0;border-radius:18px;background:#fbf9f4;color:#2f2c28;padding:22px 24px;width:min(520px,calc(100% - 40px));box-sizing:border-box;max-height:82vh;line-height:1.7;font-size:14px}#bio::backdrop{background:#0006}
+#bio h2{outline:0;margin:0 0 6px;letter-spacing:.2em;font-weight:400}#bio h3{margin:16px 0 4px;font-size:14px}#bio ul{margin:0;padding-left:1.2em}#bio form{text-align:center;margin-top:14px}#bio form button{border:1px solid #0002}
+@media(max-width:599px){#loading{top:76px!important}}</style><style>#desc{display:none;position:fixed;z-index:4;left:12px;right:12px;bottom:40px;text-align:center}.near #desc:not([hidden]){display:block}
+#descBtn{background:#ffffffe0;border:1px solid #0002;padding:5px 14px;font-size:13px;margin-bottom:6px}
+#descBody{background:#ffffffe6;border:1px solid #0000001a;border-radius:18px;padding:12px 16px;text-align:left;font-size:14px;line-height:1.7;max-height:15vh;overflow:auto}#descBody p{margin:0}#descMeta{font-size:12px;opacity:.65;margin-bottom:4px!important}
+@media(min-width:700px){#desc{left:auto;right:20px;width:340px}#descBody{max-height:46vh}}
+.near #loading{bottom:auto!important;top:70px!important}</style><script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/OrbitControls.js';
@@ -73,60 +84,75 @@ plane(W, D, basic({map: floorMap, transparent: true, opacity: .86, depthWrite: f
 
 /* ---------- 雕件 ---------- */
 renderer.localClippingEnabled = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb4aca2, 1.9));
-{ const key = new THREE.DirectionalLight(0xffffff, .7); key.position.set(.5, 1, .8); scene.add(key); }
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb6b4b2, 2.2));
+{ const key = new THREE.DirectionalLight(0xffffff, .55); key.position.set(.5, 1, .8); scene.add(key); }
 const shadow = tex(256, 256, g => { g.filter = 'blur(14px)'; g.fillStyle = '#000'; g.fillRect(40, 40, 176, 176); });
 const works = [], hits = [], labels = [], T = THREE;
+const $ = id => document.getElementById(id);
 let wallTitle;
-async function addPiece(name, x, ry, radius, low, load) {
-  const group = new THREE.Group(); group.position.set(x, TOP, 0); group.rotation.y = ry; group.updateMatrixWorld();
-  const place = await load(group, group.matrixWorld.clone().invert()); scene.add(group);
-  addPedestal(scene, {top: new THREE.Vector3(x, TOP - .0004, 0), radius});
-  { const l = new THREE.SpotLight(0xffe6bd, 11, 0, Math.atan((radius + .12) / 1.5), .8, 2); l.position.set(x, TOP + 1.5, 0); l.target.position.set(x, TOP, 0); scene.add(l, l.target); }   // 燈在雕件正頭頂往下照
-  const top = place.max[1];
-  pool(x, .004, 0, radius * 6, radius * 6, 0xffdcae, .3, true);
+const queue = [];
+const PLACE = {"靜靜的守夜": [0.12, 0], "今天的我如此可愛": [-0.48, 0.14], "向著天空": [-0.55, 0.14], "花園": [0.1, 0]};
+function addPiece(name, x, ry, radius, low, load) {
+  const [z, lift] = PLACE[name], TOPY = TOP + lift, before = scene.children.length;
+  const group = new THREE.Group(); group.position.set(x, TOPY, z); const K = {'今天的我如此可愛': 27 / 40, '花園': 23 / 31.4}[name] || 1; group.scale.setScalar(K); group.rotation.y = ry; group.updateMatrixWorld();
+  addPedestal(scene, {top: new THREE.Vector3(x, TOPY - .0004, z), radius});
+  { const stage = scene.children[scene.children.length - 1]; stage.scale.y = (.7 + lift) / .7; }
+  { const l = new THREE.SpotLight(0xfff8f0, 5.5, 0, Math.atan((radius + .12) / 1.5), .8, 2); l.position.set(x, TOPY + 1.5, z); l.target.position.set(x, TOPY, z); scene.add(l, l.target); }   // 燈在雕件正頭頂往下照
+  pool(x, .004, z, radius * 6, radius * 6, 0xffdcae, .3, true);
   const label = tex(520, 150, c => { c.fillStyle = '#3f392f'; c.textAlign = 'center'; c.textBaseline = 'top'; c.font = '54px "PingFang TC",sans-serif'; c.fillText(name, 260, 8, 508);
     c.globalAlpha = .65; c.font = '34px "PingFang TC",sans-serif'; c.fillText('林虹妤', 260, 90); });
-  labels.push(plane(Math.min(.2, radius * 1.45), Math.min(.2, radius * 1.45) * 150 / 520, basic({map: label, transparent: true, depthWrite: false}), x, TOP - .13, radius + .004));
+  { const w = Math.min(.2, radius * 1.45), R = radius + .0008, arc = w / R;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(R, R, w * 150 / 520, 48, 1, true, -arc / 2, arc), basic({map: label, transparent: true, depthWrite: false}));
+    band.position.set(x, TOPY - .13, z); scene.add(band); labels.push(band); }
+  const button = document.createElement('button'); button.textContent = name; button.disabled = true; $('nav').appendChild(button);
+  const parts = scene.children.slice(before);
+  queue.push({name, button, label: labels[labels.length - 1], run: async progress => {
+  const place = await load(group, group.matrixWorld.clone().invert(), progress); scene.add(group);
+  group.traverse(o => { for (const p of o.material?.clippingPlanes || []) p.constant = -TOPY; });
+  const top = place.max[1] * K;
   const hit = new THREE.Mesh(new THREE.BoxGeometry(radius * 2, top + .5, radius * 2), basic({visible: false}));
-  hit.position.set(x, TOP + top / 2 - .2, 0); scene.add(hit);
-  const work = {name, g: group, n: new THREE.Vector3(0, 0, 1), w: radius * 2, h: top, low}; hit.userData.work = work; works.push(work); hits.push(hit);
+  hit.position.set(x, TOPY + top / 2 - .2, z); scene.add(hit);
+  const work = {name, g: group, n: new THREE.Vector3(0, 0, 1), w: radius * 2, h: top, low, y: TOPY, parts: [...parts, group]};
+  if (inspecting) for (const o of work.parts) o.visible = false; hit.userData.work = work; works.push(work); hits.push(hit); button.onclick = () => enter(work); button.disabled = false;
+  }});
 }
 
-await addPiece("靜靜的守夜", -0.885, -0.1, 0.125, 0.13, async (scene, pieceInv) => {
+addPiece("靜靜的守夜", -0.64, -0.1, 0.125, 0.13, async (scene, pieceInv, progress) => {
 const place = await (await fetch('./models/a.json', { cache: 'no-store' })).json();
-const gltf = await new GLTFLoader().loadAsync('./models/a.glb');
+const gltf = await new GLTFLoader().loadAsync('./models/a.glb', progress);
 const model = gltf.scene;
 new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
 // 石座底面以下（掃到的木凳倒影）只在顯示時裁掉，模型檔維持原樣
 const cut = [new T.Plane(new T.Vector3(0, 1, 0), -TOP)];
-model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setScalar(1.45);
+model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setRGB(1.372, 1.245, 1.207);
   if (o.material.map) o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
 scene.add(model);
   return place;
 });
-await addPiece("今天的我如此可愛", -0.436, 0, 0.124, 0.12, async (scene, pieceInv) => {
+addPiece("今天的我如此可愛", -0.24, 0, 0.09, 0.08, async (scene, pieceInv, progress) => {
 const place = await (await fetch('./models/d.json', { cache: 'no-store' })).json();
-const gltf = await new GLTFLoader().loadAsync('./models/d.glb');
+const gltf = await new GLTFLoader().loadAsync('./models/d.glb', progress);
 const model = gltf.scene;
 new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
 // 雲座底緣帶到一圈木盤色：整件往展台裡沉 0.9 公分蓋住，模型檔不改
 model.position.y -= .009;
-model.traverse(o => { if (o.isMesh) { o.material.side = T.DoubleSide; o.material.color.setScalar(1.18);
+model.traverse(o => { if (o.isMesh) { o.material.side = T.DoubleSide; o.material.color.setRGB(1.330, 1.310, 1.394);
   if (o.material.map) o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
 scene.add(model);
   return place;
 });
-await addPiece("向著天空", 0.078, 3.14159265, 0.19, 0.16, async (scene, pieceInv) => {
+addPiece("向著天空", 0.22, 3.14159265, 0.19, 0.16, async (scene, pieceInv, progress) => {
 const place = await (await fetch('./models/b.json', { cache: 'no-store' })).json();
-const gltf = await new GLTFLoader().loadAsync('./models/b.glb');
+const gltf = await new GLTFLoader().loadAsync('./models/b.glb', progress);
 const model = gltf.scene;
 new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
 // 石盤以下（展場墊的木板）只在顯示時裁掉，模型檔維持原樣
 const cut = [new T.Plane(new T.Vector3(0, 1, 0), -TOP)];
-model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setScalar(1.18);
+model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setRGB(1.396, 1.598, 2.377); o.material.onBeforeCompile = sh => { sh.uniforms.lowTint = { value: new T.Vector3(0.500, 0.652, 0.764) }; sh.uniforms.midTint = { value: new T.Vector3(0.779, 0.722, 0.579) }; sh.uniforms.lowY = { value: scene.position.y + .285 }; sh.uniforms.girlY = { value: scene.position.y + .385 }; sh.vertexShader = 'varying float vWy;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWy = (modelMatrix * vec4(transformed, 1.0)).y;'); sh.fragmentShader = 'uniform vec3 lowTint;\nuniform vec3 midTint;\nuniform float lowY;\nuniform float girlY;\nvarying float vWy;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= mix(mix(lowTint, midTint, smoothstep(lowY - .008, lowY + .008, vWy)), vec3(1.0), smoothstep(girlY - .008, girlY + .008, vWy));'); };
   // 石盤外圈殘留的墊板膠帶碎片：只在顯示時不畫
+  const tint = o.material.onBeforeCompile;
   o.material.onBeforeCompile = sh => {
+    tint.call(o.material, sh);
     sh.uniforms.pieceInv = { value: pieceInv };
     sh.uniforms.disc = { value: place.disc };
     sh.vertexShader = 'uniform mat4 pieceInv;\nvarying vec3 vW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vW = (pieceInv * modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -139,14 +165,14 @@ const fix = new T.CatmullRomCurve3([[.0042, .279, -.0106], [.0055, .267, -.0106]
 scene.add(new T.Mesh(new T.TubeGeometry(fix, 32, .00133, 10), new T.MeshLambertMaterial({ color: 0x342f18 })));
   return place;
 });
-await addPiece("花園", 0.738, 0, 0.27, 0.165, async (scene, pieceInv) => {
+addPiece("花園", 0.68, 0, 0.2, 0.12, async (scene, pieceInv, progress) => {
 const place = await (await fetch('./models/c.json', { cache: 'no-store' })).json();
-const gltf = await new GLTFLoader().loadAsync('./models/c.glb');
+const gltf = await new GLTFLoader().loadAsync('./models/c.glb', progress);
 const model = gltf.scene;
 new T.Matrix4().set(...place.M.flat()).decompose(model.position, model.quaternion, model.scale);
 // 木座底面以下（拍攝用的木凳桌面）只在顯示時裁掉，模型檔維持原樣
 const cut = [new T.Plane(new T.Vector3(0, 1, 0), -TOP)];
-model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setScalar(1.05);
+model.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cut; o.material.side = T.DoubleSide; o.material.color.setRGB(1.059, 1.046, 0.928);
   // 木凳桌面不是完全平：再照實際起伏（二次曲面）裁掉桌面，只影響顯示
   o.material.onBeforeCompile = sh => {
     sh.uniforms.pieceInv = { value: pieceInv };
@@ -163,7 +189,16 @@ scene.add(model);
 });
 { const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.textAlign = 'center'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText('林虹妤', 450, 30);
     g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText('雕件四件', 450, 200); });
-  wallTitle = plane(1.0, .333, basic({map: title, transparent: true, depthWrite: false}), 0, 1.75, Z0 + .006); }
+  wallTitle = plane(1.0, .333, basic({map: title, transparent: true, depthWrite: false}), 0, 1.97, Z0 + .006); }
+
+/* ---------- 牆上簡介 ---------- */
+const bioMap = tex(1500, 520, g => { g.textAlign = 'center'; g.textBaseline = 'top';
+  const line = (t, y, size, alpha, weight = 300) => { g.fillStyle = '#38332c'; g.globalAlpha = alpha; g.font = weight + ' ' + size + 'px "PingFang TC",sans-serif'; g.fillText(t, 750, y, 1460); };
+  line('木雕　｜　2004 年生於臺灣　｜　國立臺灣藝術大學', 20, 58, .95, 400);
+  line('2025《國際木雕競賽》當代木雕大獎', 165, 54, .85);
+  line('2024、2023《臺灣藝術大學雕塑系年度展》優選', 255, 54, .85);
+  line('點一下看完整經歷', 400, 40, .55); });
+const bioPlane = plane(1.2, 1.2 * 520 / 1500, basic({map: bioMap, transparent: true, depthWrite: false}), 0, 1.6, Z0 + .006);
 
 /* ---------- 走動 ---------- */
 const HOME = {x: 0, z: distance, yaw: 0, pitch: -Math.atan2(.55, distance)};
@@ -171,13 +206,12 @@ const pos = new THREE.Vector3(HOME.x, 1.5, HOME.z); let yaw = HOME.yaw, pitch = 
 const PAD = .3, inX = x => THREE.MathUtils.clamp(x, X0 + PAD, X1 - PAD), inZ = z => THREE.MathUtils.clamp(z, Z0 + PAD, Z1 - PAD);
 const orbit = new OrbitControls(camera, canvas); orbit.enabled = false; orbit.enableDamping = true; orbit.enablePan = false;
 orbit.minDistance = .25; orbit.maxDistance = 2.4; orbit.minPolarAngle = 20 * DEG;
-const $ = id => document.getElementById(id);
 function fit(work) {   // 讓整件畫連同下方作品名，在直式、橫式畫面都放得下
   const t = Math.tan(camera.fov * DEG / 2);
   return Math.max((work.h + .1) * 1.35 / (2 * t), work.w * 1.25 / (2 * t * camera.aspect), .4);
 }
 function frameWork() {
-  const {g, h, w, n} = inspecting, c = new THREE.Vector3(g.position.x, TOP + h * .5, 0);
+  const {g, h, w, n} = inspecting, c = new THREE.Vector3(g.position.x, inspecting.y + h * .5, g.position.z);
   const d = fit(inspecting);
   camera.position.copy(c).addScaledVector(n, d * Math.cos(16 * DEG)); camera.position.y += d * Math.sin(16 * DEG);
   orbit.target.copy(c); orbit.minAzimuthAngle = -Infinity; orbit.maxAzimuthAngle = Infinity; keepAbove(); orbit.update();
@@ -185,13 +219,17 @@ function frameWork() {
 function keepAbove() {
   if (!inspecting) return;
   const d = camera.position.distanceTo(orbit.target);
-  orbit.maxPolarAngle = Math.min(88 * DEG, Math.acos(THREE.MathUtils.clamp((TOP + inspecting.low - orbit.target.y) / d, -1, 1)));
+  orbit.maxPolarAngle = Math.min(88 * DEG, Math.acos(THREE.MathUtils.clamp((inspecting.y + inspecting.low - orbit.target.y) / d, -1, 1)));
 }
 function enter(work) { if (!inspecting) saved = {x: pos.x, z: pos.z, yaw, pitch}; inspecting = work; path = null; orbit.enabled = true; frameWork();
-  $('cap').textContent = ARTIST + '｜' + work.name; document.body.classList.add('near'); wallTitle.visible = false; labels.forEach(l => l.visible = false); }
-function leave() { if (!inspecting) return; inspecting = null; orbit.enabled = false; pos.x = saved.x; pos.z = saved.z; yaw = saved.yaw; pitch = saved.pitch; document.body.classList.remove('near'); wallTitle.visible = true; labels.forEach(l => l.visible = true); }
-$('back').onclick = leave;
-for (const work of [...works]) { const b = document.createElement('button'); b.textContent = work.name; b.onclick = () => enter(work); $('nav').appendChild(b); }
+  for (const w of works) for (const o of w.parts) o.visible = w === work;
+  const info = INFO[work.name]; $('desc').hidden = !info;
+  if (info) { $('descMeta').textContent = info.meta; $('descText').replaceChildren(...info.text.map(t => Object.assign(document.createElement('p'), {textContent: t}))); $('descBody').scrollTop = 0; }
+  $('cap').textContent = ARTIST + '｜' + work.name; document.body.classList.add('near'); wallTitle.visible = false; bioPlane.visible = false; labels.forEach(l => l.visible = false); }
+function leave() { if (!inspecting) return; inspecting = null; orbit.enabled = false; pos.x = saved.x; pos.z = saved.z; yaw = saved.yaw; pitch = saved.pitch; document.body.classList.remove('near'); wallTitle.visible = true; bioPlane.visible = true; for (const w of works) for (const o of w.parts) o.visible = true; labels.forEach(l => l.visible = true); }
+$('back').onclick = leave; const INFO = {"靜靜的守夜": {"meta": "樟木、金箔、神代木　｜　25 × 13 × 22 公分", "text": ["帶著星星的小天使站在草原中的石頭上，靜靜的守護著夜晚。星星散落在衣襬與腳下的石頭上，如同夜空墜落到地面的光點，代表微小卻持續存在的希望與信念。她不是守護眾人的英雄，而是一個默默陪伴、傾聽的角色。"]}, "今天的我如此可愛": {"meta": "17 × 16 × 27 公分", "text": ["打扮好自己跨出的每一步都是像是漫步在清雲之上。"]}, "花園": {"meta": "樟木　｜　34 × 18 × 23 公分", "text": ["作品的底座是我直接選用半圓形的木頭切片，保留了木頭原本的年輪紋理，一圈一圈像是時間的痕跡，也像舞台上的幕布。我將它視為一座小劇場，圓潤的弧形如同一個溫柔的世界舞台。花園中的場景由各種可愛澎鬆的植物與花草構成，像是從繪本中長出來的角色，它們有自己的姿態與表情，小花園能像一幕溫柔的童話，帶觀者短暫逃離現實的紛擾。"]}};
+$('descBtn').onclick = () => { const b = $('descBody'); b.hidden = !b.hidden; $('descBtn').textContent = b.hidden ? '作品介紹' : '收起介紹'; $('descBtn').setAttribute('aria-expanded', !b.hidden); };
+$('bioBtn').onclick = () => $('bio').showModal();
 const keys = {}; let drag = null; const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Escape') leave(); if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => keys[e.code] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false; drag = null; });
@@ -201,6 +239,7 @@ canvas.addEventListener('pointermove', e => { if (!drag || inspecting) return; y
 canvas.addEventListener('pointercancel', () => drag = null);
 canvas.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || inspecting || Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 7) return;
   ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera);
+  if (ray.intersectObject(bioPlane).length) { $('bio').showModal(); return; }
   const h = ray.intersectObjects(hits)[0]; if (h) { enter(h.object.userData.work); return; }
   const t = -ray.ray.origin.y / ray.ray.direction.y; if (t > 0 && t < 9) { const p = ray.ray.at(t, new THREE.Vector3()); path = {x: inX(p.x), z: inZ(p.z)}; } });
 canvas.addEventListener('wheel', e => { if (inspecting) return; e.preventDefault(); path = null; const s = -Math.sign(e.deltaY) * Math.min(.2, Math.abs(e.deltaY) * .002);
@@ -224,4 +263,19 @@ if ($('acrylic')) $('acrylic').onclick = () => { const show = $('acrylic').textC
   for (const {g} of works) for (const m of g.children) if (m.name === 'acrylic') m.visible = show;
   $('acrylic').textContent = '壓克力反光：' + (show ? '開' : '關'); };
 window.hall = {works, enter, leave, renderer};
+
+/* ---------- 一件一件載入 ---------- */
+const SIZES = [11035304, 11568180, 11475544, 12326296];   // 各模型位元組數（左到右），只用來算進度
+const total = SIZES.reduce((a, b) => a + b, 0), box = $('loading');
+let done = 0; const failed = [];
+for (const [i, job] of queue.entries()) {
+  const show = got => box.textContent = `作品載入中　第 ${i + 1}／${queue.length} 件　${Math.min(99, Math.round((done + got) / total * 100))}%`;
+  show(0);
+  try { await job.run(e => show(Math.min(e.loaded, SIZES[i]))); if (inspecting) job.label.visible = false; }
+  catch (err) { console.error(err); failed.push(job.name); }
+  done += SIZES[i];
+}
+if (failed.length) { box.textContent = failed.join('、') + ' 沒有載入成功　';
+  const retry = document.createElement('button'); retry.textContent = '重新整理'; retry.onclick = () => location.reload(); box.appendChild(retry); }
+else box.remove();
 </script><a id="menu" href="../oat/">← 返回選單</a></body></html>

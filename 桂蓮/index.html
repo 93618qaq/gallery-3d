@@ -235,7 +235,7 @@ const sources = {
     return {SIZE, scene: () => buildRecessedFrame(SIZE), sources};
   })()},
 ];
-const ARTIST = '桂蓮';
+const ARTIST = '張桂蓮';
 const geometry = p => p.scene();
 const cover = p => null;
 for (const p of PAINTINGS) p.SIZE.depth = 4.5;
@@ -315,7 +315,7 @@ const LAMP = {above: .4, front: .6, power: 1.15, angle: 36, soft: .85, base: .83
 scene.add(new THREE.AmbientLight(0xffffff, Math.PI * LAMP.base));
 for (const s of slots) { const n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), top = s.pos[1] + s.p.SIZE.h * .005;
   const k = THREE.MathUtils.clamp(s.p.SIZE.w / 60, .8, 2);   // 光的大小跟著畫寬：燈的距離一起放大，亮度補 k²
-  const l = new THREE.SpotLight(0xfff0d8, LAMP.power * k * k, 0, LAMP.angle * Math.PI / 180, LAMP.soft, 2);
+  const l = new THREE.SpotLight(0xfff8f0, LAMP.power * k * k, 0, LAMP.angle * Math.PI / 180, LAMP.soft, 2);
   l.position.set(s.pos[0], top + LAMP.above * k, s.pos[2]).addScaledVector(n, LAMP.front * k); l.target.position.set(...s.pos); scene.add(l, l.target); }
 const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
 const floorMap = tex(1024, 887, (g, w, h) => { g.fillStyle = '#b8afa0'; g.fillRect(0, 0, w, h);
@@ -353,7 +353,7 @@ for (const s of slots) {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 4));
     const seam = b.part === 'seam';
     geo.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({map: b.tex === 'white' ? null : texture(b.tex), vertexColors: true, side: THREE.DoubleSide, transparent: seam, depthWrite: !seam});
-    g.add(new THREE.Mesh(geo, mat));
+    const mesh = new THREE.Mesh(geo, mat); if (b.tex === 'art' && b.part === 'art') { const k = THREE.MathUtils.clamp(p.SIZE.w / 60, .8, 2), ly = p.SIZE.h * .005 + LAMP.above * k, lz = LAMP.front * k - (depth * .01 + .004), d2 = ly * ly + lz * lz; mat.color.setScalar(1 / (LAMP.base + LAMP.power * k * k * (lz / Math.sqrt(d2)) / (Math.PI * d2))); geo.computeBoundingBox(); const y0 = geo.boundingBox.min.y, span = geo.boundingBox.max.y - y0, P = geo.attributes.position, C = geo.attributes.color; for (let i = 0; i < P.count; i++) { const f = .82 + .36 * (P.getY(i) - y0) / span; C.setXYZ(i, C.getX(i) * f, C.getY(i) * f, C.getZ(i) * f); } } mesh.userData.face = b.tex === 'art' && b.part === 'art'; g.add(mesh);
   }
   const sheet = cover(p); if (sheet) g.add(sheet);
   const dw = w * .01, dh = h * .01, dd = depth * .01, n = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry)), t = new THREE.Vector3(Math.cos(s.ry), 0, -Math.sin(s.ry));
@@ -363,7 +363,7 @@ for (const s of slots) {
   const reflection = g.clone(); mirror.add(reflection);
   const name = shortName(p);
   const label = tex(520, 150, c => { c.fillStyle = '#3f392f'; c.textBaseline = 'top'; c.font = '54px "PingFang TC",sans-serif'; c.fillText(name, 6, 8, 508);
-    if (SOLD.has(`${ARTIST}｜${name}`)) { c.fillStyle = '#c8161d'; c.beginPath(); c.arc(Math.min(6 + c.measureText(name).width + 34, 498), 34, 19, 0, 7); c.fill(); c.fillStyle = '#3f392f'; }   // 已售出紅點
+    if (SOLD.has(`桂蓮｜${name}`)) { c.fillStyle = '#c8161d'; c.beginPath(); c.arc(Math.min(6 + c.measureText(name).width + 34, 498), 34, 19, 0, 7); c.fill(); c.fillStyle = '#3f392f'; }   // 已售出紅點
     c.globalAlpha = .65; c.font = '34px "PingFang TC",sans-serif'; const size = p.SIZE.artH ? `${p.SIZE.artH} × ${p.SIZE.artW} 公分` : (p.caption || '').match(/參展尺寸 (.+?公分)/)?.[1];
   c.fillText(size ? `${DISPLAY}　${size}` : DISPLAY, 6, 90); });
   const lp = at.clone().addScaledVector(n, .005)
@@ -375,11 +375,12 @@ for (const s of slots) {
 }
 { const title = tex(900, 300, g => { g.fillStyle = '#38332c'; g.textBaseline = 'top'; g.font = '300 110px "PingFang TC",sans-serif'; g.letterSpacing = '30px'; g.fillText(DISPLAY, 8, 30, 880);
     g.globalAlpha = .7; g.font = '300 40px "PingFang TC",sans-serif'; g.letterSpacing = '12px'; g.fillText(`畫作${{2: '兩', 5: '五', 6: '六'}[PAINTINGS.length] || PAINTINGS.length}件`, 10, 200); });
-  plane(.8, .267, basic({map: title, transparent: true, depthWrite: false}), 0, 2.08, Z0 + .006); }
+  plane(.8, .267, basic({map: title, transparent: true, depthWrite: false}), 0, Math.min(2.5, Math.max(2.08, Math.max(...works.map(w => w.g.position.y + w.h / 2)) + .3 + .1335)), Z0 + .006); }
 
 /* ---------- 走動 ---------- */
 const HOME = {x: 0, z: Math.min(Z0 + distance, Z1 - .3), yaw: 0, pitch: -3 * DEG};
 const pos = new THREE.Vector3(HOME.x, 1.5, HOME.z); let yaw = HOME.yaw, pitch = HOME.pitch, path = null, inspecting = null, saved = null;
+{ const top = Math.min(2.5, Math.max(2.08, Math.max(...works.map(w => w.g.position.y + w.h / 2)) + .4335)) + .1335; HOME.pitch = pitch = THREE.MathUtils.clamp(Math.atan((top - 1.5) / (HOME.z - Z0)) - 25 * DEG, -3 * DEG, 9 * DEG); }
 const PAD = .3, inX = x => THREE.MathUtils.clamp(x, X0 + PAD, X1 - PAD), inZ = z => THREE.MathUtils.clamp(z, Z0 + PAD, Z1 - PAD);
 const orbit = new OrbitControls(camera, canvas); orbit.enabled = false; orbit.enableDamping = true; orbit.enablePan = false;
 orbit.minDistance = .25; orbit.maxDistance = 2.4; orbit.minPolarAngle = 40 * DEG; orbit.maxPolarAngle = 130 * DEG;
@@ -429,4 +430,65 @@ if ($('acrylic')) $('acrylic').onclick = () => { const show = $('acrylic').textC
   for (const {g} of works) for (const m of g.children) if (m.name === 'acrylic') m.visible = show;
   $('acrylic').textContent = '壓克力反光：' + (show ? '開' : '關'); };
 window.hall = {works, enter, leave, renderer};
-</script><a id="menu" href="../oat/">← 返回選單</a></body></html>
+window.dbg = {scene, camera, PAINTINGS, ARTIST: typeof ARTIST === 'undefined' ? '謝志康' : ARTIST, THREE};
+</script><a id="menu" href="../oat/">← 返回選單</a><style>#bioBtn{position:fixed;right:20px;top:calc(20px + env(safe-area-inset-top,0px));z-index:5;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px}.near #bioBtn{display:none}
+#bio{border:0;border-radius:18px;background:#fbf9f4;color:#2f2c28;padding:22px 24px;width:min(520px,calc(100% - 40px));box-sizing:border-box;max-height:82vh;line-height:1.7;font-size:14px}#bio::backdrop{background:#0006}
+#bio h2{outline:0;margin:0 0 6px;letter-spacing:.2em;font-weight:400}#bio h3{margin:16px 0 4px;font-size:14px}#bio ul{margin:0;padding-left:1.2em}#bio form{text-align:center;margin-top:14px}#bio form button{border:1px solid #0002}
+#desc{display:none;position:fixed;z-index:4;left:12px;right:12px;bottom:66px;text-align:center}.near #desc:not([hidden]){display:block}
+#descBtn{background:#ffffffe0;border:1px solid #0002;padding:5px 14px;font-size:13px;margin-bottom:6px}
+#descBody{background:#ffffffe6;border:1px solid #0000001a;border-radius:18px;padding:10px 16px;text-align:left;font-size:14px;line-height:1.7;max-height:14vh;overflow:auto}#descBody p{margin:0}#descBody .meta{font-size:12px;opacity:.65}
+@media(min-width:700px){#desc{left:auto;right:20px;width:320px}#descBody{max-height:46vh}}
+
+@media(max-width:700px){body.near #cap{font-size:13px;letter-spacing:0;max-width:55vw;text-align:right;background:#ffffffe8;border-radius:14px;padding:4px 10px}}
+</style><script type="module">window.INTRO = {"full": "張桂蓮", "born": "1966，臺灣", "intro": ["藝術家張桂蓮以花卉為主要創作題材，蘭花的幽香、櫻花盛開的春意，在萬物滋長的季節裡交織出柔美而恬靜的畫面。湛藍天空與嫣紅花影相映，微風流轉間帶出細膩的詩意；夜色中淡粉的點綴，則為畫面增添一抹靜謐而浪漫的氣息。"], "secs": [["學經歷", ["東海大學美術學系 碩士畢業", "北區長青學院 繪畫教學老師"]], ["獎項", ["2023《屏東美展》第一類 優選", "2022《中區美展》膠彩組 第一名", "2022《苗栗雙年展》東方媒材類 入選", "2021《中區美展》膠彩組 優選", "2021《東海大學師生美展》膠彩類 優選", "2019《東海大學師生美展》膠彩類 第三名"]], ["個展", ["2024「花香漫漫—張桂蓮膠彩畫展」，港區藝術中心，臺中，臺灣", "2023「去有花香的地方—張桂蓮膠彩畫展」，松風閣畫廊，臺中，臺灣", "2021「記憶的花香—張桂蓮膠彩畫展」，東海大學藝術中心，臺中，臺灣", "2019「花開了—張桂蓮膠彩畫展」，尼頌詩藝術，南投，臺灣"]], ["聯展", ["2025「聚藝而生」，台加畫廊，溫哥華，加拿大", "2025「臺中藝術博覽會」，松風閣畫廊展間，日月千禧酒店，臺中，臺灣", "2025「臺南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2024「東風瀛海」，福岡亞洲美術館，福岡，日本", "2024「三影成詩」，臺北市長官邸，臺北，臺灣", "2024「臺中藝術博覽會」，松風閣畫廊展間，日月千禧酒店，臺中，臺灣", "2024「臺南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2023「未來・島嶼」，威尼斯，義大利", "2023「臺中藝術博覽會」，松風閣畫廊展間，林酒店，臺中，臺灣", "2023「臺南藝術博覽會」，松風閣畫廊展間，晶英酒店，臺南，臺灣", "2023「吉光片羽」，東海大學，臺中，臺灣", "2022「臺中藝術博覽會」，松風閣畫廊展間，林酒店，臺中，臺灣", "2022－2024「臺灣綠水畫會會員聯展」", "2022－2024「東碩畫會會員聯展」", "2021－2024「臺灣膠彩畫協會會員聯展」", "2019－2024「牛馬頭畫會會員聯展」", "Learning Experience", "M.A., Department of Fine Arts, Tunghai University, Taichung, Taiwan", "Painting Instructor, Evergreen College, North District, Taiwan", "Award", "2023 \"Pingtung Art Exhibition\", Category 1, Selected", "2022 \"Central Taiwan Art Exhibition\", Eastern Gouache Category, First Prize", "2022 \"Miaoli Biennale\", Eastern Media Category, Selected", "2021 \"Central Taiwan Art Exhibition\", Eastern Gouache Category, Selected", "2021 \"Tunghai University Art Exhibition\", Eastern Gouache Category, Selected", "2019 \"Tunghai University Art Exhibition\", Eastern Gouache Category, Third Prize", "Solo Exhibition", "2024 \"Fragrance of Flowers – Kuei Lien CHANG Solo Exhibition\", Taichung Seaport Art Center, Taichung, Taiwan", "2023 \"A Place Filled with Floral Scent – Kuei Lien CHANG Solo Exhibition\", Song Fong Gallery, Taichung, Taiwan", "2021 \"Fragrance of Memory – Kuei Lien CHANG Solo Exhibition\", Tunghai University Art Center, Taichung, Taiwan", "2019 \"Blooming – Kuei Lien CHANG Solo Exhibition\", Galerie Naissance, Nantou, Taiwan", "Group Exhibition", "2025 \"Born of Gathering Art\", Vancouver, Canada", "2025 \"Art Taichung\", Song Fong Gallery Booth, Millennium Hotel Taichung, Taichung, Taiwan", "2025 \"Art Tainan\", Song Fong Gallery Booth, Silks Place Tainan, Tainan, Taiwan", "2024 \"Eastern Breeze and Ocean\", Fukuoka Asian Art Museum, Fukuoka, Japan", "2024 \"Three Shadows Form a Poem\", Taipei, Taiwan", "2024 \"Art Taichung\", Taichung, Taiwan", "2024 \"Art Tainan\", Tainan, Taiwan", "2023 \"Future Island\", Venice, Italy", "2023 \"Art Taichung\", Taichung, Taiwan", "2023 \"Art Tainan\", Tainan, Taiwan", "2023 \"Class Exhibition\", Tunghai University, Taichung, Taiwan", "2022 \"Art Taichung\", Taichung, Taiwan", "2022–2024 \"Taiwan Green Water Painting Association Members Exhibition\"", "2022–2024 \"Dongshuo Painting Association Members Exhibition\"", "2021–2024 \"Taiwan Eastern Gouache Association Members Exhibition\"", "2019–2024 \"Niumatou Painting Association Members Exhibition\""]]], "works": {"花朝": {"meta": "膠彩　｜　60 × 33 公分", "text": ["日本賞櫻歸國後腦海中充滿櫻紅粉黛的美", "透過創作將片刻記憶成為永恆之美", "粉櫻如霞染春曉", "花影扶疏映碧天", "花開花謝接成韻", "一縷芳華寄夢中"]}, "暮春": {"meta": "膠彩　｜　46.5 × 45.5 公分", "text": ["三月日本賞花自由行", "在花叢中發現小小藍色花", "花名『勿忘我』", "生得小巧可愛在清晨中", "悄悄地綻放著"]}, "孟夏": {"meta": "膠彩　｜　60 × 33 公分", "text": ["四月的紐約，春意正濃。為「綠水膠彩畫會」的紐約華僑文化中心聯展奔走之際，漫步在皇后區街頭，一樹傾瀉而下的紫藤在圍牆邊悄然盛放。春日陽光穿透層層紫雲，花瓣閃閃發光，讓人忍不住駐足屏息。", "那一刻，內心湧起一陣平靜與篤定我知道，這趟遠渡重洋的藝術任務，正迎來最美好的開始。"]}, "仲夏": {"meta": "膠彩　｜　65 × 45 公分", "text": ["五月的北疆，卸下所有任務與行囊的重量，只帶著一顆純粹放鬆的心走入風景裡。每一天的行程都藏著意想不到的驚喜；而在阿勒泰的禾木村，最動人的一幕莫過於清晨推開窗的瞬間遍地金黃的蒲公英在晨曦中舒展，隨著微風輕輕搖曳，彷彿正微笑著向我道一聲早安。"]}, "季夏": {"meta": "膠彩　｜　36 × 42 公分", "text": ["六月一到，初夏的陽光便多了一分濕熱的氣息。推開門走進花園，一朵朵鴨跖草正悄然綻放，那抹清澈如洗的湛藍，彷彿為暑氣帶來一陣涼意；草叢間傳來螽斯清脆的鳴叫，一聲聲在葉影間迴盪，讓漸深的季夏，多了幾分生動而悠長的聲響。"]}, "靜候凝香": {"meta": "礦物顏料、金箔、麻紙　｜　53 × 45.5 公分", "text": []}}};
+// 藝術家介紹（牆上＋按鈕）與作品介紹卡；資料來自松風閣官網
+(() => {
+  const D = window.INTRO, {scene, camera, THREE} = window.dbg, canvas = window.hall.renderer.domElement;
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const dlg = el('dialog', {id: 'bio'}, el('h2', {tabIndex: -1, autofocus: true, textContent: D.full}), el('p', {textContent: D.born}), ...D.intro.map(t => el('p', {textContent: t})),
+    ...D.secs.flatMap(([h, items]) => [el('h3', {textContent: h}), el('ul', {}, ...items.map(t => el('li', {textContent: t})))]),
+    el('form', {method: 'dialog'}, el('button', {textContent: '關閉'})));
+  const btn = el('button', {id: 'bioBtn', textContent: '藝術家介紹', onclick: () => dlg.showModal()});
+  const body = el('div', {id: 'descBody'}), toggle = el('button', {id: 'descBtn', textContent: '收起介紹'});
+  const card = el('section', {id: 'desc', hidden: true}, toggle, body);
+  toggle.onclick = () => { body.hidden = !body.hidden; toggle.textContent = body.hidden ? '作品介紹' : '收起介紹'; frame(); };
+  document.body.append(btn, card, dlg);
+  const cap = document.getElementById('cap');
+  // 直式畫面：卡片展開時把畫面上移、拉遠，讓整幅畫露在卡片上方
+  const frame = () => { const open = document.body.classList.contains('near') && !card.hidden && !body.hidden && body.children.length > 1, narrow = innerWidth < 700;   // 只有材質尺寸一行就不縮
+    const wk = window.hall?.works?.find(w => w.name === cap.textContent.split('｜').pop()), wide = wk?.w > wk?.h * 1.25;   // 手機看橫幅畫：上下本來就有空間，不縮小
+    camera.zoom = !open ? 1 : narrow ? (wide ? 1 : .66) : .78;   // 直式往上讓、橫式往左讓
+    if (open) camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : 170, narrow ? innerHeight * .13 : 0, innerWidth, innerHeight); else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); };
+  addEventListener('resize', frame);
+  const sync = () => {
+    const near = document.body.classList.contains('near'), info = near && D.works[cap.textContent.split('｜').pop()];
+    card.hidden = !info; frame(); if (!info) return;
+    body.replaceChildren(el('p', {className: 'meta', textContent: info.meta}), ...info.text.map(t => el('p', {textContent: t}))); body.scrollTop = 0; frame();
+  };
+  // 只看標題與近看狀態，不能監看整頁（卡片自己改內容會不斷觸發自己）
+  const mo = new MutationObserver(sync); mo.observe(cap, {childList: true, characterData: true, subtree: true}); mo.observe(document.body, {attributes: true, attributeFilter: ['class']});
+  // 牆上的藝術家介紹：掛在沒有畫的那面牆
+  const walls = []; scene.traverse(o => { const g = o.geometry?.parameters; if (o.isMesh && g?.height === 2.7 && o.material.isMeshLambertMaterial) walls.push({o, w: g.width}); });
+  const used = window.hall.works.map(w => w.g.rotation.y), turn = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  const free = [Math.PI / 2, -Math.PI / 2, Math.PI].map(ry => walls.find(w => turn(w.o.rotation.y - ry) < .01 && !used.some(u => turn(u - ry) < .01))).find(Boolean);
+  if (!free) return;
+  const c = document.createElement('canvas'); c.width = 1400; c.height = 1000; const g = c.getContext('2d'); g.textBaseline = 'top'; g.textAlign = 'center';
+  let y = 30, limit = 930;
+  const write = (t, size, alpha, gap, weight = 400) => { g.font = `${weight} ${size}px "PingFang TC",sans-serif`; g.fillStyle = `rgba(56,51,44,${alpha})`;
+    let line = ''; const out = []; for (const ch of t) { if (g.measureText(line + ch).width > 1280 && line) { out.push(line); line = ch; } else line += ch; } out.push(line);
+    for (const l of out) { if (y + size > limit) return; g.fillText(l, 700, y); y += size * 1.5; } y += gap; };
+  write(D.full, 110, 1, 10, 300); write(D.born, 44, .75, 40);
+  for (const [h, items] of D.secs.filter(([h]) => h !== '聯展' && h !== '展覽' && h !== '著作').slice(0, 3)) { write(h, 46, .95, 4, 600); for (const t of items.slice(0, 3)) write(t, 38, .8, 0); y += 26; }
+  y = Math.min(y, 940); limit = 1000; write('點一下看完整經歷', 32, .5, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = window.hall.renderer.capabilities.getMaxAnisotropy();
+  const pw = Math.min(1.25, free.w - .3), panel = new THREE.Mesh(new THREE.PlaneGeometry(pw, pw / 1.4), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false}));
+  const n = new THREE.Vector3(Math.sin(free.o.rotation.y), 0, Math.cos(free.o.rotation.y));
+  panel.position.copy(free.o.position).addScaledVector(n, .006); panel.position.y = 1.5; panel.rotation.y = free.o.rotation.y; scene.add(panel);
+  window.introPanel = panel;
+  const ray = new THREE.Raycaster(); let down = null;
+  canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  canvas.addEventListener('pointerup', e => { if (!down || document.body.classList.contains('near') || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); if (ray.intersectObject(panel).length) dlg.showModal(); });
+})();
+</script></body></html>

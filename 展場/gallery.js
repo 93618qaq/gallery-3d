@@ -90,24 +90,24 @@ for(let z=-3.2;z<1.1;z+=.6) obstacles.push([6.35,z,.5]);
 stand('我們在不同時光中相遇',3,4.6,3,.96,180,.5);
 function words(lines,w,h,x,y,z,ry){const t=tex(w*600,h*600,(g)=>{g.fillStyle='#38332c';g.textBaseline='top';let yy=4;for(const [s,size,sp,al] of lines){g.globalAlpha=al;g.font=`300 ${size*600}px "PingFang TC",sans-serif`;g.letterSpacing=sp*600+'px';g.fillText(s,4,yy);yy+=size*600*1.6;}});
   plane(w,h,basic({map:t,transparent:true,depthWrite:false}),x,y,z,0,ry);}
-words([['宋　立',.2,.05,1],['雕件作品十二件',.07,.02,.7]],1.3,.55,-4.65,2.2,-4.49,0);
+
 words([['浮　游',.1,.04,.85]],.6,.2,.1,2.2,-4.49,0);
 words([['相　遇',.1,.04,.85]],.6,.2,4.65,2.15,4.49,Math.PI);
 
 /* ---------- 均勻柔光 ---------- */
-scene.add(new THREE.HemisphereLight(0xfffaf2,MOOD?0x8f806a:0xb5a996,MOOD?1.45:1.9));
+scene.add(new THREE.HemisphereLight(0xfffdfa,MOOD?0x8f806a:0xb6b4b2,MOOD?1.45:1.9));
 const spots=MOOD?Array.from({length:5},()=>{const l=new THREE.SpotLight(0xffdcaa,0,0,.3,.8,2);scene.add(l,l.target);return l;}):[];
 function aim(){ const here=Object.values(stations).filter(st=>st.room===room);
   spots.forEach((l,k)=>{const st=here[k]; if(!st){l.intensity=0;return;} const t=slots[st.name]; l.position.set(t.pos.x,t.pos.y+1.5,t.pos.z); l.target.position.copy(t.pos); l.intensity=13;}); }
 
-const key=new THREE.DirectionalLight(0xfff3e2,.9); camera.add(key,key.target); key.position.set(.7,.9,.5); key.target.position.set(0,0,-2); scene.add(camera);
+const key=new THREE.DirectionalLight(0xfffaf4,.9); camera.add(key,key.target); key.position.set(.7,.9,.5); key.target.position.set(0,0,-2); scene.add(camera);
 let room=-1;
 function setRoom(i){ if(i===room) return; room=i; const r=AREAS[i], z=document.getElementById('zone');
   z.children[0].textContent=r.en; z.children[1].textContent=r.name; document.querySelectorAll('#dots button').forEach((b,k)=>b.classList.toggle('on',k===i)); aim(); }
 
 /* ---------- 作品載入 ---------- */
 const groups={}; let done=0, failed=[]; const loadEl=document.getElementById('load');
-for(const w of WORKS){ loadWork(w,renderer).then(g=>{const s=slots[w.name]; g.position.copy(s.pos); g.rotation.y=s.face; scene.add(g); groups[w.name]=g;
+for(const w of WORKS){ loadWork(w,renderer).then(g=>{ const tint={"沒有靠岸的思念": [0.969, 1.006, 1.039], "尚未結束的遊戲": [0.895, 1.099, 1.078], "旁觀者": [1.016, 0.981, 1.0], "世界另一邊的思念": [1.035, 0.995, 0.959], "成為王的前夕": [0.891, 0.999, 1.174], "我們在不同時光中相遇": [0.941, 1.039, 1.061], "森林記事官": [0.931, 1.016, 1.105], "昔日的故事": [0.993, 0.94, 1.082], "深夜華爾滋": [1.09, 0.984, 0.958], "天空長出了島": [1.089, 0.993, 0.89]}[w.name]; if(tint){ const seen=new Set(); g.traverse(o=>{ for(const m of [].concat(o.material||[])) if(m.color&&!seen.has(m)){ seen.add(m); m.color.r*=tint[0]; m.color.g*=tint[1]; m.color.b*=tint[2]; } }); }const s=slots[w.name]; g.position.copy(s.pos); g.rotation.y=s.face; scene.add(g); groups[w.name]=g;
     const sz=g.userData.size, box=new THREE.Mesh(new THREE.BoxGeometry(Math.max(sz.x,.36),sz.y+.3,Math.max(sz.z,.36)),new THREE.MeshBasicMaterial({visible:false}));
     box.position.copy(s.pos).y+=(sz.y-.3)/2; box.rotation.y=s.face; box.userData.name=w.name; scene.add(box); hit.push(box);
     const st=stations[w.name]; st.work=g; st.hit=box; st.hy=(sz.y-.3)/2; apply(st);
@@ -139,11 +139,11 @@ const orbit=new OrbitControls(camera,canvas); orbit.enabled=false; orbit.enableD
 const cap=document.getElementById('cap'), back=document.getElementById('back'), nav=document.getElementById('nav');
 const pageLink=document.createElement('a'); pageLink.textContent='看作品頁 ↗'; pageLink.target='_blank'; pageLink.rel='noopener';
 pageLink.style.cssText='position:fixed;right:20px;top:66px;display:none;background:#ffffffd0;border:1px solid #0002;border-radius:30px;padding:8px 14px;font:14px "PingFang TC",sans-serif;color:#2f2c28;text-decoration:none'; document.body.appendChild(pageLink);
-function enter(name){ const s=slots[name], g=groups[name]; if(!g) return; path=[]; const pw=WORKS.find(x=>x.name===name); if(pw){ pageLink.href=pw.dir+'index.html'; pageLink.style.display='block'; } inspecting=name; saved={x:pos.x,z:pos.z,yaw,pitch};
+function enter(name){ const s=slots[name], g=groups[name]; if(!g) return; path=[]; const pw=WORKS.find(x=>x.name===name); if(pw){ pageLink.href=pw.dir+'index.html'; pageLink.style.display='block'; } inspecting=name; document.body.classList.add('near'); saved={x:pos.x,z:pos.z,yaw,pitch};
   setRoom(s.room); plates.forEach(p=>p.visible=false); const h=g.userData.size.y, f=new THREE.Vector3(Math.sin(s.face),0,Math.cos(s.face)), c=g.position.clone(); c.y+=h/2;
   camera.position.copy(c).addScaledVector(f,Math.max(.55,h*1.9)*(innerWidth<innerHeight?1.35:1)); camera.position.y+=.1; orbit.target.copy(c); orbit.enabled=true; orbit.update();
   cap.innerHTML=`${name}${SOLD.has(name)?'<i title="已售出" style="display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#c8161d"></i>':''}<small>宋立・拖曳旋轉，滾輪或雙指縮放</small>`; cap.style.display='block'; back.style.display='block'; nav.style.display='none'; editBtn.style.display='none'; }
-function leave(){ if(!inspecting) return; inspecting=null; pageLink.style.display='none'; orbit.enabled=false; plates.forEach(p=>p.visible=true); Object.assign(pos,{x:saved.x,z:saved.z}); yaw=saved.yaw; pitch=saved.pitch; cap.style.display=back.style.display='none'; nav.style.display='flex'; editBtn.style.display=''; }
+function leave(){ if(!inspecting) return; inspecting=null; document.body.classList.remove('near'); pageLink.style.display='none'; orbit.enabled=false; plates.forEach(p=>p.visible=true); Object.assign(pos,{x:saved.x,z:saved.z}); yaw=saved.yaw; pitch=saved.pitch; cap.style.display=back.style.display='none'; nav.style.display='flex'; editBtn.style.display=''; }
 back.onclick=leave;
 
 /* ---------- 調整展台 ---------- */
@@ -219,3 +219,50 @@ renderer.setAnimationLoop(now=>{
 });
 goRoom(THREE.MathUtils.clamp((+Q.get('room')||1)-1,0,3),true);
 window.hall={stations,goRoom,enter,leave,free,roomAt,pos,slots};
+
+// 藝術家介紹（牆上＋按鈕）與作品介紹卡；資料來自松風閣官網
+(() => {
+  const D = window.INTRO, canvas = renderer.domElement;
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const dlg = el('dialog', {id: 'bio'}, el('h2', {tabIndex: -1, autofocus: true, textContent: D.full}), el('p', {textContent: D.born}), ...D.intro.map(t => el('p', {textContent: t})),
+    ...D.secs.flatMap(([h, items]) => [el('h3', {textContent: h}), el('ul', {}, ...items.map(t => el('li', {textContent: t})))]),
+    el('form', {method: 'dialog'}, el('button', {textContent: '關閉'})));
+  const btn = el('button', {id: 'bioBtn', textContent: '藝術家介紹', onclick: () => dlg.showModal()});
+  const body = el('div', {id: 'descBody'}), toggle = el('button', {id: 'descBtn', textContent: '收起介紹'});
+  const card = el('section', {id: 'desc', hidden: true}, toggle, body);
+  toggle.onclick = () => { body.hidden = !body.hidden; toggle.textContent = body.hidden ? '作品介紹' : '收起介紹'; frame(); };
+  document.body.append(btn, card, dlg);
+  const cap = document.getElementById('cap');
+  // 直式畫面：卡片展開時把畫面上移、拉遠，讓整幅畫露在卡片上方
+  const frame = () => { const open = document.body.classList.contains('near') && !card.hidden && !body.hidden && body.children.length > 1, narrow = innerWidth < 700;   // 只有材質尺寸一行就不縮
+    const wk = window.hall?.works?.find(w => w.name === cap.textContent.split('｜').pop()), wide = wk?.w > wk?.h * 1.25;   // 手機看橫幅畫：上下本來就有空間，不縮小
+    camera.zoom = !open ? 1 : narrow ? (wide ? 1 : .66) : .78;   // 直式往上讓、橫式往左讓
+    if (open) camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : 170, narrow ? innerHeight * .13 : 0, innerWidth, innerHeight); else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); };
+  addEventListener('resize', frame);
+  const sync = () => {
+    const near = document.body.classList.contains('near'), info = near && D.works[cap.firstChild?.textContent];
+    card.hidden = !info; frame(); if (!info) return;
+    body.replaceChildren(el('p', {className: 'meta', textContent: info.meta}), ...info.text.map(t => el('p', {textContent: t}))); body.scrollTop = 0; frame();
+  };
+  // 只看標題與近看狀態，不能監看整頁（卡片自己改內容會不斷觸發自己）
+  const mo = new MutationObserver(sync); mo.observe(cap, {childList: true, characterData: true, subtree: true}); mo.observe(document.body, {attributes: true, attributeFilter: ['class']});
+  // 牆上的藝術家介紹：掛在沒有畫的那面牆
+  const c = document.createElement('canvas'); c.width = 1600; c.height = 900; const g = c.getContext('2d'); g.textBaseline = 'top'; g.textAlign = 'center';
+  const sec = h => (D.secs.find(([n]) => n === h) || [h, []])[1];
+  let y = 10;
+  const write = (t, size, alpha, gap, font = '"PingFang TC",sans-serif', sp = 0) => { g.font = `${size}px ${font}`; g.letterSpacing = sp + 'px'; g.fillStyle = `rgba(56,51,44,${alpha})`; g.fillText(t, 800 + sp / 2, y, 1560); y += size + gap; };
+  const serif = '"Songti TC","Noto Serif TC",serif';
+  write('宋　立', 180, 1, 46, serif, 16); write('雕件作品十二件', 56, .7, 62, serif, 10);
+  write('陶瓷　｜　1990 年生於臺灣　｜　國立臺南藝術大學 碩士', 50, .95, 40);
+  for (const t of sec('獎項').slice(0, 3)) write(t.replace(/\s+/g, ' '), 42, .82, 20);
+  y += 26; write('點一下看完整經歷', 36, .5, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8 * 900 / 1600), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false}));
+  panel.position.set(-4.65, 2.3, Z0 + .006); scene.add(panel);
+  window.introPanel = panel;
+  const ray = new THREE.Raycaster(); let down = null;
+  canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  canvas.addEventListener('pointerup', e => { if (!down || document.body.classList.contains('near') || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); if (ray.intersectObject(panel).length) dlg.showModal(); });
+})();

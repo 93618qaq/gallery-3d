@@ -13,7 +13,7 @@ export const WORKS=[
  {no:121,name:'森林記事官',dir:L+'森林記事官/',tilt:17,height:.43},
  {no:122,name:'昔日的故事',dir:R+'gallery-story/',tilt:0,height:.3},
  {no:123,name:'鐘聲消失之前',dir:R+'gallery-bell/',tilt:-120,up:[-0.168,0.9625,0.2127],height:.36},
- {no:124,name:'深夜華爾滋',dir:R+'gallery-waltz/',tilt:0,height:.32,lit:'hall-details.js'},
+ {no:124,name:'深夜華爾滋',relight:true,dir:R+'gallery-waltz/',tilt:0,height:.32,lit:'hall-details.js'},
  {no:125,name:'天空長出了島',dir:R+'gallery-island/',tilt:28,height:.43}
 ];
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -33,6 +33,16 @@ async function addFridge(root,work){
     const m=new THREE.Mesh(g,mat); m.name=name; m.position.copy(off); root.add(m);
   }
 }
+// 原本是不受光材質的作品，換成和其他件一樣會吃展場燈光的材質
+function lit(g,old){
+  const o={roughness:.85,metalness:0,side:old.side};
+  if(old.isShaderMaterial){   // 原片顏色存在頂點上（_cd×_cs，sRGB）
+    const d=g.attributes._cd, k=g.attributes._cs, col=new Float32Array(d.count*3), c=new THREE.Color();
+    for(let i=0;i<d.count;i++){ const a=k.getX(i); c.setRGB(Math.min(1,d.getX(i)*a),Math.min(1,d.getY(i)*a),Math.min(1,d.getZ(i)*a),THREE.SRGBColorSpace); c.toArray(col,i*3); }
+    g.setAttribute('color',new THREE.BufferAttribute(col,3)); o.vertexColors=true;
+  } else { o.map=old.map; o.color=old.color.clone(); o.vertexColors=old.vertexColors; o.transparent=old.transparent; o.alphaTest=old.alphaTest; o.opacity=old.opacity; }
+  const mat=new THREE.MeshStandardMaterial(o); mat.color.multiplyScalar(1.5); return mat;   // 補回改成受光後變暗的部分
+}
 /* 回傳的 group：底面中心在原點，尺寸與現行展場相同 */
 export async function loadWork(work,renderer){
   const gltf=await loader.loadAsync(work.dir+(work.model||'model-hall.glb')), root=gltf.scene;
@@ -44,7 +54,7 @@ export async function loadWork(work,renderer){
   root.traverse(m=>{ if(!m.isMesh||m.name==='liner') return;
     const g=m.geometry.clone().applyMatrix4(m.matrixWorld); if(!g.attributes.normal) g.computeVertexNormals();
     g.rotateY(work.tilt*Math.PI/180); if(up) g.applyQuaternion(up); g.computeBoundingBox(); bb.union(g.boundingBox);
-    const mat=m.material.clone(); if(mat.map) mat.map.anisotropy=8; parts.push([g,mat,m.name]); });
+    const mat=work.relight?lit(g,m.material):m.material.clone(); if(mat.map) mat.map.anisotropy=8; parts.push([g,mat,m.name]); });
   const k=work.height?work.height/(bb.max.y-bb.min.y):1, group=new THREE.Group();
   for(const [g,mat,name] of parts){ const m=new THREE.Mesh(g,mat); m.name=name;
     m.position.set(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2); group.add(m); }

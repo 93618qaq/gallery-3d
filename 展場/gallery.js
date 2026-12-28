@@ -4,7 +4,7 @@ import {WORKS,loadWork} from './works.js';
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 const TOUCH=matchMedia('(pointer:coarse)').matches, Q=new URLSearchParams(location.search);
-renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1.5:2)); renderer.setSize(innerWidth,innerHeight); document.body.prepend(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?3:2)); renderer.setSize(innerWidth,innerHeight); document.body.prepend(renderer.domElement);
 const canvas=renderer.domElement, scene=new THREE.Scene(); scene.background=new THREE.Color(0xe9e5dd);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.03,60); camera.rotation.order='YXZ';
 

@@ -96,8 +96,8 @@ words([['相　遇',.1,.04,.85]],.6,.2,4.65,2.15,4.49,Math.PI);
 
 /* ---------- 均勻柔光 ---------- */
 scene.add(new THREE.HemisphereLight(0xfffdfa,MOOD?0x8f806a:0xb6b4b2,MOOD?1.45:1.9));
-const spots=MOOD?Array.from({length:5},()=>{const l=new THREE.SpotLight(0xffdcaa,0,0,.3,.8,2);scene.add(l,l.target);return l;}):[];
-function aim(){ const here=Object.values(stations).filter(st=>st.room===room);
+const spots=MOOD?Array.from({length:WORKS.length},()=>{const l=new THREE.SpotLight(0xffdcaa,0,0,.3,.8,2);scene.add(l,l.target);return l;}):[];
+function aim(){ const here=Object.values(stations);   // 每件固定一盞，不隨站的區域開關
   spots.forEach((l,k)=>{const st=here[k]; if(!st){l.intensity=0;return;} const t=slots[st.name]; l.position.set(t.pos.x,t.pos.y+1.5,t.pos.z); l.target.position.copy(t.pos); l.intensity=13;}); }
 
 const key=new THREE.DirectionalLight(0xfffaf4,.9); camera.add(key,key.target); key.position.set(.7,.9,.5); key.target.position.set(0,0,-2); scene.add(camera);

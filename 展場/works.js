@@ -43,9 +43,10 @@ function lit(g,old){
   } else { o.map=old.map; o.color=old.color.clone(); o.vertexColors=old.vertexColors; o.transparent=old.transparent; o.alphaTest=old.alphaTest; o.opacity=old.opacity; }
   const mat=new THREE.MeshStandardMaterial(o); mat.color.multiplyScalar(1.5); return mat;   // 補回改成受光後變暗的部分
 }
+// 展場用瘦身模型放在 展場/models/（檔名＝作品資料夾名）；貼圖以外的附檔仍讀各作品資料夾
 /* 回傳的 group：底面中心在原點，尺寸與現行展場相同 */
 export async function loadWork(work,renderer){
-  const gltf=await loader.loadAsync(work.dir+(work.model||'model-hall.glb')), root=gltf.scene;
+  const gltf=await loader.loadAsync('models/'+work.dir.split('/').filter(Boolean).pop()+'.glb'), root=gltf.scene;
   if(work.fridge) await addFridge(root,work);
   if(work.lit){const {attachLitDetails}=await import(new URL(work.dir+work.lit,document.baseURI).href);
     await attachLitDetails(THREE,root,new URL(work.dir,document.baseURI).href,renderer.capabilities.getMaxAnisotropy());}
